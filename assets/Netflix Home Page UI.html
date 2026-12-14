@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET
+       ========================================================================== */
+    :root {
+      --bg-main: #141414;
+      --bg-surface: #181818;
+      --bg-elevated: #232323;
+      --accent-red: #e50914;
+      --accent-red-hover: #f40612;
+      --text-primary: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-muted: #808080;
+      --match-green: #46d369;
+      --nav-height: 68px;
+      --side-padding: 4%;
+      --transition-fast: 0.2s ease;
+      --transition-med: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-main);
+    }
+
+    body {
+      font-family: 'Netflix Sans', 'Helvetica Neue', 'Inter', 'Roboto', Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.4;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141414;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* ==========================================================================
+       2. FIXED TOP NAVIGATION BAR
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      padding: 0 var(--side-padding);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 900;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 10%, rgba(0, 0, 0, 0));
+      transition: background-color 0.4s ease;
+    }
+
+    .navbar.scrolled {
+      background-color: var(--bg-main);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* Dedicated Empty Logo Slot for User Customization */
+    .logo-slot {
+      width: 95px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .nav-link {
+      color: #e5e5e5;
+      font-weight: 400;
+      transition: color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text-secondary);
+    }
+
+    .nav-link.active {
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: default;
+    }
+
+    /* Mobile Browse Dropdown */
+    .mobile-browse {
+      display: none;
+      position: relative;
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .mobile-browse-menu {
+      position: absolute;
+      top: 42px;
+      left: -40px;
+      width: 240px;
+      background: rgba(0, 0, 0, 0.92);
+      border-top: 2px solid #fff;
+      border-left: 1px solid rgba(255, 255, 255, 0.15);
+      border-right: 1px solid rgba(255, 255, 255, 0.15);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      display: none;
+      flex-direction: column;
+      text-align: center;
+      z-index: 950;
+    }
+
+    .mobile-browse-menu.open {
+      display: flex;
+    }
+
+    .mobile-browse-menu a {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #b3b3b3;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .mobile-browse-menu a:hover,
+    .mobile-browse-menu a.active {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Expandable Search Bar */
+    .search-box {
+      display: flex;
+      align-items: center;
+      border: 1px solid transparent;
+      padding: 4px 6px;
+      transition: all 0.3s ease;
+      background: transparent;
+    }
+
+    .search-box.active {
+      background: rgba(0, 0, 0, 0.85);
+      border-color: rgba(255, 255, 255, 0.85);
+      padding: 4px 10px;
+    }
+
+    .search-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+
+    .search-input {
+      width: 0;
+      opacity: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 14px;
+      transition: width 0.3s ease, opacity 0.25s ease, margin 0.3s ease;
+    }
+
+    .search-box.active .search-input {
+      width: 210px;
+      opacity: 1;
+      margin-left: 10px;
+    }
+
+    .search-clear {
+      display: none;
+      font-size: 16px;
+      color: #b3b3b3;
+      padding-left: 6px;
+    }
+
+    .search-box.active.has-text .search-clear {
+      display: inline-flex;
+    }
+
+    .kids-link {
+      font-size: 14px;
+      color: #e5e5e5;
+      transition: color var(--transition-fast);
+    }
+
+    .kids-link:hover {
+      color: var(--text-secondary);
+    }
+
+    /* Notifications Dropdown */
+    .notif-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .notif-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: 0;
+      right: -2px;
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .dropdown-panel {
+      position: absolute;
+      top: 46px;
+      right: 0;
+      background: rgba(0, 0, 0, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 2px solid #e5e5e5;
+      display: none;
+      flex-direction: column;
+      z-index: 950;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+    }
+
+    .dropdown-panel.open {
+      display: flex;
+    }
+
+    .notif-dropdown {
+      width: 380px;
+      max-width: 90vw;
+    }
+
+    .notif-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .notif-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .notif-item:last-child {
+      border-bottom: none;
+    }
+
+    .notif-thumb {
+      width: 104px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .notif-text h4 {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e5e5e5;
+      margin-bottom: 4px;
+    }
+
+    .notif-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Profile Switcher */
+    .profile-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #0071eb 0%, #00c6ff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .profile-caret {
+      transition: transform 0.25s ease;
+    }
+
+    .profile-wrapper.open .profile-caret {
+      transform: rotate(180deg);
+    }
+
+    .profile-dropdown {
+      width: 220px;
+      padding: 8px 0;
+    }
+
+    .profile-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #e5e5e5;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .profile-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+      text-decoration: underline;
+    }
+
+    .profile-mini {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.15);
+      margin: 8px 0;
+    }
+
+    .profile-footer-link {
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: #e5e5e5;
+      display: block;
+    }
+
+    .profile-footer-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       3. HERO BILLBOARD BANNER
+       ========================================================================== */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 85vh;
+      min-height: 540px;
+      max-height: 900px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background-color: #000;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      transform: scale(1.02);
+      transition: transform 8s ease-out;
+    }
+
+    .hero-vignette-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(77deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0) 85%);
+      pointer-events: none;
+    }
+
+    .hero-vignette-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 32%;
+      background: linear-gradient(180deg, rgba(20, 20, 20, 0) 0%, rgba(20, 20, 20, 0.65) 55%, #141414 100%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      padding: 0 var(--side-padding);
+      max-width: 680px;
+      margin-top: -30px;
+    }
+
+    .hero-top10-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .top10-badge {
+      background: var(--accent-red);
+      color: #fff;
+      font-weight: 900;
+      font-size: 11px;
+      line-height: 1;
+      padding: 4px 5px;
+      border-radius: 3px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      letter-spacing: 0.4px;
+    }
+
+    .top10-badge span:last-child {
+      font-size: 14px;
+      margin-top: 1px;
+    }
+
+    .hero-rank-label {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 5.2vw, 72px);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -1.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      text-shadow: 2px 4px 16px rgba(0, 0, 0, 0.75);
+    }
+
+    .hero-synopsis {
+      font-size: clamp(14px, 1.25vw, 18px);
+      font-weight: 400;
+      color: #f3f3f3;
+      line-height: 1.45;
+      margin-bottom: 24px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: #ffffff;
+      color: #000000;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 10px 26px;
+      border-radius: 4px;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-play:hover {
+      background-color: rgba(255, 255, 255, 0.78);
+    }
+
+    .btn-info {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: rgba(109, 109, 110, 0.7);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 10px 26px;
+      border-radius: 4px;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-info:hover {
+      background-color: rgba(109, 109, 110, 0.45);
+    }
+
+    /* Right-side Hero Controls */
+    .hero-right-controls {
+      position: absolute;
+      right: 0;
+      bottom: 24%;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-mute {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: rgba(20, 20, 20, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-mute:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: #fff;
+    }
+
+    .hero-maturity {
+      background: rgba(51, 51, 51, 0.65);
+      border-left: 3px solid #dcdcdc;
+      padding: 6px 38px 6px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       4. MAIN CONTENT & CAROUSEL ROWS
+       ========================================================================== */
+    .main-content {
+      position: relative;
+      z-index: 20;
+      margin-top: -110px;
+      padding-bottom: 40px;
+    }
+
+    .search-status-bar {
+      display: none;
+      padding: 96px var(--side-padding) 20px;
+      font-size: 20px;
+      color: var(--text-secondary);
+    }
+
+    .search-status-bar.visible {
+      display: block;
+    }
+
+    .search-status-bar strong {
+      color: #fff;
+    }
+
+    .row-section {
+      position: relative;
+      margin-bottom: 38px;
+      padding: 0;
+    }
+
+    .row-section.hidden {
+      display: none;
+    }
+
+    .row-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 var(--side-padding);
+      margin-bottom: 10px;
+    }
+
+    .row-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .row-title {
+      font-size: clamp(16px, 1.45vw, 22px);
+      font-weight: 700;
+      color: #e5e5e5;
+      transition: color 0.2s;
+    }
+
+    .row-title-group:hover .row-title {
+      color: #fff;
+    }
+
+    .explore-all {
+      font-size: 12px;
+      font-weight: 600;
+      color: #54b9c5;
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .row-title-group:hover .explore-all {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Pagination Indicator Bars */
+    .row-pagination {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .row-section:hover .row-pagination {
+      opacity: 1;
+    }
+
+    .page-bar {
+      width: 12px;
+      height: 2px;
+      background: #4d4d4d;
+      transition: background 0.25s;
+    }
+
+    .page-bar.active {
+      background: #aaaaaa;
+    }
+
+    /* Carousel Wrapper & Arrows */
+    .carousel-wrapper {
+      position: relative;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      padding: 18px var(--side-padding) 26px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 18px;
+      bottom: 26px;
+      width: 4%;
+      min-width: 42px;
+      background: rgba(20, 20, 20, 0.55);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.25s ease, background 0.2s ease;
+    }
+
+    .carousel-wrapper:hover .carousel-arrow {
+      opacity: 1;
+    }
+
+    .carousel-arrow:hover {
+      background: rgba(20, 20, 20, 0.85);
+    }
+
+    .carousel-arrow svg {
+      transition: transform 0.2s ease;
+    }
+
+    .carousel-arrow:hover svg {
+      transform: scale(1.25);
+    }
+
+    .carousel-arrow.left {
+      left: 0;
+      border-top-right-radius: 4px;
+      border-bottom-right-radius: 4px;
+    }
+
+    .carousel-arrow.right {
+      right: 0;
+      border-top-left-radius: 4px;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* ==========================================================================
+       5. LANDSCAPE CARDS & AUTHENTIC HOVER EXPANSION
+       ========================================================================== */
+    .card {
+      position: relative;
+      flex: 0 0 calc((100% - 40px) / 6);
+      min-width: 215px;
+      border-radius: 4px;
+      background-color: var(--bg-surface);
+      transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), z-index 0s 0.3s, box-shadow 0.3s ease;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .card:hover {
+      transform: scale(1.26) translateY(-10px);
+      z-index: 60;
+      transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.12s, z-index 0s 0.12s, box-shadow 0.3s ease 0.12s;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85);
+    }
+
+    .card-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #222;
+    }
+
+    .card:hover .card-thumb-wrap {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-title-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 22px 10px 8px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Continue Watching Progress Bar */
+    .progress-bar-bg {
+      position: relative;
+      width: 86%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.28);
+      margin: 8px auto 2px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent-red);
+    }
+
+    .card:hover .progress-bar-bg {
+      display: none;
+    }
+
+    /* Hover Info Drawer */
+    .card-drawer {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background-color: var(--bg-surface);
+      padding: 12px;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .card:hover .card-drawer {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.25s ease 0.14s, visibility 0.25s ease 0.14s;
+    }
+
+    .drawer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .drawer-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: rgba(42, 42, 42, 0.7);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .icon-circle:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.15);
+      transform: scale(1.06);
+    }
+
+    .icon-circle.play-circle {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+    }
+
+    .icon-circle.play-circle:hover {
+      background: #e6e6e6;
+    }
+
+    .icon-circle.active-state {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .drawer-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .meta-match {
+      color: var(--match-green);
+      font-weight: 700;
+    }
+
+    .meta-rating {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 0 4px;
+      font-size: 10px;
+      color: #dcdcdc;
+    }
+
+    .meta-duration {
+      color: #bcbcbc;
+    }
+
+    .meta-hd {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 2px;
+      padding: 0 4px;
+      font-size: 9px;
+      font-weight: 600;
+      color: #dcdcdc;
+    }
+
+    .drawer-genres {
+      font-size: 10.5px;
+      color: #e5e5e5;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .genre-dot {
+      color: #666;
+      font-size: 10px;
+    }
+
+    /* ==========================================================================
+       6. TOP 10 ROW (LARGE OUTLINED SVG NUMBERS + 2:3 POSTERS)
+       ========================================================================== */
+    .top10-card {
+      position: relative;
+      flex: 0 0 calc((100% - 40px) / 6);
+      min-width: 205px;
+      height: 195px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .top10-card:hover {
+      transform: scale(1.08);
+      z-index: 50;
+    }
+
+    .top10-svg {
+      width: 48%;
+      height: 100%;
+      flex-shrink: 0;
+      margin-right: -18px;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .top10-poster-wrap {
+      position: relative;
+      width: 58%;
+      height: 100%;
+      border-radius: 4px;
+      overflow: hidden;
+      z-index: 2;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+      background: #222;
+    }
+
+    .top10-poster {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ==========================================================================
+       7. "MORE INFO" DETAIL MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(3px);
+      z-index: 1200;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 36px 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-container {
+      position: relative;
+      width: 100%;
+      max-width: 850px;
+      background: var(--bg-surface);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+      animation: modalFadeIn 0.25s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.95) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #181818;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .modal-close:hover {
+      background: #2f2f2f;
+    }
+
+    .modal-hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .modal-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(24, 24, 24, 0) 45%, #181818 100%);
+    }
+
+    .modal-hero-content {
+      position: absolute;
+      left: 42px;
+      right: 42px;
+      bottom: 28px;
+      z-index: 5;
+    }
+
+    .modal-title {
+      font-size: clamp(24px, 3.2vw, 40px);
+      font-weight: 800;
+      margin-bottom: 18px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-hero-actions .icon-circle {
+      width: 40px;
+      height: 40px;
+    }
+
+    .modal-body {
+      padding: 20px 42px 42px;
+    }
+
+    .modal-meta-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 32px;
+      margin-bottom: 36px;
+    }
+
+    .modal-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .modal-synopsis {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #e5e5e5;
+    }
+
+    .modal-details-col {
+      font-size: 13.5px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-detail-label {
+      color: #777777;
+    }
+
+    .modal-section-heading {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .more-like-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .mlt-card {
+      background: #2f2f2f;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .mlt-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .mlt-thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #1a1a1a;
+    }
+
+    .mlt-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mlt-duration {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .mlt-body {
+      padding: 12px;
+    }
+
+    .mlt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .mlt-desc {
+      font-size: 12px;
+      color: #d2d2d2;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       8. FULL-SCREEN MOCK VIDEO PLAYER OVERLAY
+       ========================================================================== */
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 1500;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .player-overlay.open {
+      display: flex;
+    }
+
+    .player-backdrop-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      filter: blur(2px);
+    }
+
+    .player-top-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 32px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .player-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .player-center-indicator {
+      position: relative;
+      z-index: 5;
+      align-self: center;
+      text-align: center;
+    }
+
+    .player-big-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: rgba(20, 20, 20, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .player-big-btn:hover {
+      transform: scale(1.08);
+      background: rgba(229, 9, 20, 0.85);
+      border-color: var(--accent-red);
+    }
+
+    .player-status-text {
+      font-size: 14px;
+      color: #d2d2d2;
+      letter-spacing: 0.4px;
+    }
+
+    .player-bottom-controls {
+      position: relative;
+      z-index: 5;
+      padding: 20px 32px 28px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .scrubber-range {
+      flex: 1;
+      accent-color: var(--accent-red);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    .player-time {
+      font-size: 13px;
+      color: #d2d2d2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .player-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .player-controls-left,
+    .player-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .player-title-mini {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       9. AUTHENTIC NETFLIX FOOTER
+       ========================================================================== */
+    .footer {
+      max-width: 980px;
+      margin: 40px auto 0;
+      padding: 20px var(--side-padding) 48px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 24px;
+      color: #fff;
+    }
+
+    .footer-socials a {
+      display: inline-flex;
+      transition: opacity 0.2s;
+    }
+
+    .footer-socials a:hover {
+      opacity: 0.7;
+    }
+
+    .footer-links {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 20px;
+      margin-bottom: 26px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .service-code-btn {
+      border: 1px solid var(--text-muted);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .service-code-btn:hover {
+      color: #fff;
+      border-color: #fff;
+    }
+
+    .footer-copyright {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #232323;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 13.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2000;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1100px) {
+      .card, .top10-card {
+        flex: 0 0 calc((100% - 24px) / 4);
+      }
+      .nav-links {
+        display: none;
+      }
+      .mobile-browse {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        height: 72vh;
+        min-height: 460px;
+      }
+      .main-content {
+        margin-top: -60px;
+      }
+      .card, .top10-card {
+        flex: 0 0 calc((100% - 16px) / 3);
+        min-width: 165px;
+      }
+      .card:hover {
+        transform: scale(1.06);
+      }
+      .card-drawer {
+        display: none;
+      }
+      .kids-link {
+        display: none;
+      }
+      .search-box.active .search-input {
+        width: 130px;
+      }
+      .modal-meta-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .more-like-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .modal-body {
+        padding: 18px 20px 28px;
+      }
+      .modal-hero-content {
+        left: 20px;
+        right: 20px;
+        bottom: 16px;
+      }
+      .footer-links {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-right-controls {
+        bottom: 14%;
+      }
+      .hero-maturity {
+        padding: 5px 18px 5px 10px;
+        font-size: 12px;
+      }
+      .more-like-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       FIXED TOP NAVIGATION BAR
+       ====================================================================== -->
+  <header class="navbar" id="navbar">
+    <div class="nav-left">
+      <!-- DEDICATED LOGO SLOT: Drop your custom logo image or SVG inside this div -->
+      <div class="logo-slot" id="custom-logo" aria-label="Home"><!-- INSERT YOUR LOGO HERE --></div>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#" class="nav-link active" data-filter="all">Home</a>
+        <a href="#" class="nav-link" data-filter="series">TV Shows</a>
+        <a href="#" class="nav-link" data-filter="movie">Movies</a>
+        <a href="#" class="nav-link" data-filter="new">New &amp; Popular</a>
+        <a href="#" class="nav-link" data-filter="mylist">My List</a>
+        <a href="#" class="nav-link" data-filter="languages">Browse by Languages</a>
+      </nav>
+
+      <!-- Mobile Browse Dropdown -->
+      <div class="mobile-browse" id="mobileBrowseBtn">
+        <span>Browse</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        <div class="mobile-browse-menu" id="mobileBrowseMenu">
+          <a href="#" class="active" data-filter="all">Home</a>
+          <a href="#" data-filter="series">TV Shows</a>
+          <a href="#" data-filter="movie">Movies</a>
+          <a href="#" data-filter="new">New &amp; Popular</a>
+          <a href="#" data-filter="mylist">My List</a>
+          <a href="#" data-filter="languages">Browse by Languages</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <!-- Expandable Search Bar -->
+      <div class="search-box" id="searchBox">
+        <button class="search-btn" id="searchToggle" aria-label="Search">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <input type="text" class="search-input" id="searchInput" placeholder="Titles, people, genres" aria-label="Search titles" />
+        <button class="search-clear" id="searchClear" aria-label="Clear search">&times;</button>
+      </div>
+
+      <a href="#" class="kids-link" id="kidsLink">Kids</a>
+
+      <!-- Notification Bell -->
+      <div class="notif-wrapper">
+        <button class="notif-btn" id="notifBtn" aria-label="Notifications">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-badge" id="notifBadge">3</span>
+        </button>
+        <div class="dropdown-panel notif-dropdown" id="notifDropdown">
+          <div class="notif-item" data-open-id="hero-1">
+            <img class="notif-thumb" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=300&q=80" alt="New Arrival" onerror="this.src='https://placehold.co/300x168/222222/ffffff?text=New+Arrival'" />
+            <div class="notif-text">
+              <h4>New Arrival: Eclipse Protocol</h4>
+              <span>Today</span>
+            </div>
+          </div>
+          <div class="notif-item" data-open-id="t-2">
+            <img class="notif-thumb" src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=300&q=80" alt="Season 2" onerror="this.src='https://placehold.co/300x168/222222/ffffff?text=Season+2'" />
+            <div class="notif-text">
+              <h4>Season 2 Now Available: Neon Meridian</h4>
+              <span>2 days ago</span>
+            </div>
+          </div>
+          <div class="notif-item" data-open-id="t-5">
+            <img class="notif-thumb" src="https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=300&q=80" alt="Top 10" onerror="this.src='https://placehold.co/300x168/222222/ffffff?text=Top+10'" />
+            <div class="notif-text">
+              <h4>Top 10 Today: Discover what everyone is watching</h4>
+              <span>1 week ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Switcher -->
+      <div class="profile-wrapper" id="profileWrapper">
+        <div class="profile-avatar" id="activeProfileAvatar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="8" cy="10" r="1.8" fill="#fff"/>
+            <circle cx="16" cy="10" r="1.8" fill="#fff"/>
+            <path d="M7.5 15.5C9.2 17.5 14.8 17.5 16.5 15.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <svg class="profile-caret" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M7 10l5 5 5-5z"/>
+        </svg>
+
+        <div class="dropdown-panel profile-dropdown" id="profileDropdown">
+          <div class="profile-option" data-profile="Alex" data-bg="linear-gradient(135deg, #0071eb 0%, #00c6ff 100%)">
+            <div class="profile-mini" style="background: linear-gradient(135deg, #0071eb 0%, #00c6ff 100%);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="10" r="2" fill="#fff"/><circle cx="16" cy="10" r="2" fill="#fff"/><path d="M8 16c2 2 6 2 8 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <span>Alex</span>
+          </div>
+          <div class="profile-option" data-profile="Maya" data-bg="linear-gradient(135deg, #e50914 0%, #ff6b6b 100%)">
+            <div class="profile-mini" style="background: linear-gradient(135deg, #e50914 0%, #ff6b6b 100%);">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="10" r="2" fill="#fff"/><circle cx="16" cy="10" r="2" fill="#fff"/><path d="M8 16c2 2 6 2 8 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <span>Maya</span>
+          </div>
+          <div class="profile-option" data-profile="Kids" data-bg="linear-gradient(135deg, #f59e0b 0%, #facc15 100%)">
+            <div class="profile-mini" style="background: linear-gradient(135deg, #f59e0b 0%, #facc15 100%); font-size: 9px; font-weight: 800; color: #000;">KIDS</div>
+            <span>Kids</span>
+          </div>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="profile-option" id="manageProfilesLink">Manage Profiles</a>
+          <a href="#" class="profile-option" id="accountLink">Account</a>
+          <a href="#" class="profile-option" id="helpCenterLink">Help Centre</a>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="profile-footer-link" id="signOutLink">Sign out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       HERO BILLBOARD BANNER
+       ====================================================================== -->
+  <section class="hero" id="heroSection">
+    <img
+      class="hero-bg"
+      src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=85"
+      alt="Eclipse Protocol"
+      onerror="this.src='https://placehold.co/1920x1080/141414/ffffff?text=Eclipse+Protocol'"
+    />
+    <div class="hero-vignette-left"></div>
+    <div class="hero-vignette-bottom"></div>
+
+    <div class="hero-content">
+      <div class="hero-top10-row">
+        <div class="top10-badge"><span>TOP</span><span>10</span></div>
+        <span class="hero-rank-label">#1 in TV Shows Today</span>
+      </div>
+      <h1 class="hero-title">ECLIPSE PROTOCOL</h1>
+      <p class="hero-synopsis">
+        When an orbital telemetry blackout plunges three continents into silence, a disgraced cryptographer uncovers a rogue signal hidden inside the city's subterranean power grid.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-play" id="heroPlayBtn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 4l15 8-15 8V4z"/>
+          </svg>
+          <span>Play</span>
+        </button>
+        <button class="btn-info" id="heroInfoBtn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>More Info</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-right-controls">
+      <button class="btn-mute" id="muteToggleBtn" aria-label="Toggle Mute">
+        <svg id="muteIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <div class="hero-maturity">U/A 16+</div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SEARCH STATUS BAR & DYNAMIC CONTENT CAROUSELS
+       ====================================================================== -->
+  <div class="search-status-bar" id="searchStatusBar">
+    Showing results for <strong id="searchQueryDisplay"></strong>
+  </div>
+
+  <main class="main-content" id="mainContent">
+    <!-- Rows are dynamically injected here by JS -->
+  </main>
+
+  <!-- ======================================================================
+       AUTHENTIC FOOTER
+       ====================================================================== -->
+  <footer class="footer">
+    <div class="footer-socials" aria-label="Social Media">
+      <!-- Facebook -->
+      <a href="#" aria-label="Facebook">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      </a>
+      <!-- Instagram -->
+      <a href="#" aria-label="Instagram">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+      </a>
+      <!-- X / Twitter -->
+      <a href="#" aria-label="Twitter">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <!-- YouTube -->
+      <a href="#" aria-label="YouTube">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      </a>
+    </div>
+
+    <ul class="footer-links">
+      <li><a href="#">Audio Description</a></li>
+      <li><a href="#">Help Centre</a></li>
+      <li><a href="#">Gift Cards</a></li>
+      <li><a href="#">Media Centre</a></li>
+      <li><a href="#">Investor Relations</a></li>
+      <li><a href="#">Jobs</a></li>
+      <li><a href="#">Terms of Use</a></li>
+      <li><a href="#">Privacy</a></li>
+      <li><a href="#">Legal Notices</a></li>
+      <li><a href="#">Cookie Preferences</a></li>
+      <li><a href="#">Corporate Information</a></li>
+      <li><a href="#">Contact Us</a></li>
+    </ul>
+
+    <button class="service-code-btn" id="serviceCodeBtn">Service Code</button>
+    <p class="footer-copyright">&copy; 1997-2026 Streaming Entertainment, Inc.</p>
+  </footer>
+
+  <!-- ======================================================================
+       "MORE INFO" DETAIL MODAL
+       ====================================================================== -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-container" id="modalContainer">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close modal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="modal-hero">
+        <img id="modalHeroImg" src="" alt="" />
+        <div class="modal-hero-gradient"></div>
+        <div class="modal-hero-content">
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <div class="modal-hero-actions">
+            <button class="btn-play" id="modalPlayBtn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8V4z"/></svg>
+              <span>Play</span>
+            </button>
+            <button class="icon-circle" id="modalListBtn" title="Add to My List" aria-label="Add to My List"></button>
+            <button class="icon-circle" id="modalLikeBtn" title="Like" aria-label="Like">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-meta-grid">
+          <div>
+            <div class="modal-meta-row">
+              <span class="meta-match" id="modalMatch"></span>
+              <span id="modalYear"></span>
+              <span class="meta-rating" id="modalRating"></span>
+              <span id="modalDuration"></span>
+              <span class="meta-hd">HD</span>
+            </div>
+            <p class="modal-synopsis" id="modalSynopsis"></p>
+          </div>
+          <div class="modal-details-col">
+            <div><span class="modal-detail-label">Cast: </span><span id="modalCast"></span></div>
+            <div><span class="modal-detail-label">Genres: </span><span id="modalGenres"></span></div>
+            <div><span class="modal-detail-label">This title is: </span><span id="modalMood"></span></div>
+          </div>
+        </div>
+
+        <h3 class="modal-section-heading">More Like This</h3>
+        <div class="more-like-grid" id="moreLikeGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       FULL-SCREEN MOCK VIDEO PLAYER OVERLAY
+       ====================================================================== -->
+  <div class="player-overlay" id="playerOverlay" aria-hidden="true">
+    <img class="player-backdrop-img" id="playerBgImg" src="" alt="" />
+
+    <div class="player-top-bar">
+      <button class="player-back" id="playerCloseBtn">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span id="playerHeaderTitle">Back to Browse</span>
+      </button>
+      <button class="modal-close" style="position: static;" id="playerCloseX" aria-label="Close player">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="player-center-indicator">
+      <button class="player-big-btn" id="playerBigToggle" aria-label="Play or Pause">
+        <svg id="playerBigIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="4" width="4" height="16"></rect>
+          <rect x="14" y="4" width="4" height="16"></rect>
+        </svg>
+      </button>
+      <div class="player-status-text" id="playerStatusText">Playing Preview</div>
+    </div>
+
+    <div class="player-bottom-controls">
+      <div class="scrubber-row">
+        <span class="player-time" id="playerCurrentTime">00:14</span>
+        <input type="range" class="scrubber-range" id="playerScrubber" min="0" max="100" value="12" />
+        <span class="player-time" id="playerTotalTime">48:20</span>
+      </div>
+      <div class="player-controls-row">
+        <div class="player-controls-left">
+          <button id="playerPlayPauseBtn" aria-label="Play or Pause">
+            <svg id="playerSmallIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+          </button>
+          <button id="playerVolBtn" aria-label="Toggle Volume">
+            <svg id="playerVolIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+          <span class="player-title-mini" id="playerFooterTitle"></span>
+        </div>
+        <div class="player-controls-right">
+          <span class="meta-hd" style="font-size: 11px; padding: 2px 6px;">HD 1080p</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. CATALOG DATA (High-Resolution Unsplash Photography + Rich Metadata)
+       ========================================================================== */
+    const CATALOG = {
+      'hero-1': {
+        id: 'hero-1',
+        title: 'Eclipse Protocol',
+        type: 'series',
+        year: 2026,
+        match: '98% Match',
+        rating: 'U/A 16+',
+        duration: '2 Seasons',
+        genres: ['Suspenseful', 'Sci-Fi', 'Thriller'],
+        cast: 'Elena Vance, Marcus Thorne, Kenji Sato, Nora Lindqvist',
+        mood: 'Cerebral, Gritty, High-Stakes',
+        synopsis: 'When an orbital telemetry blackout plunges three continents into silence, a disgraced cryptographer uncovers a rogue signal hidden inside the city\'s subterranean power grid.',
+        img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'cw-1': {
+        id: 'cw-1',
+        title: 'Neon Meridian',
+        type: 'series',
+        year: 2025,
+        match: '97% Match',
+        rating: 'A',
+        duration: '1 Season',
+        progress: 68,
+        genres: ['Cyberpunk', 'Noir', 'Mystery'],
+        cast: 'Riku Takahashi, Claire Moreau, Devon Cole',
+        mood: 'Atmospheric, Stylish, Dark',
+        synopsis: 'In a rain-drenched megacity run by synthetic memories, a private investigator tracks a vanished architect who designed the city\'s neural firewall.',
+        img: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'cw-2': {
+        id: 'cw-2',
+        title: 'The Last Glacier',
+        type: 'movie',
+        year: 2025,
+        match: '95% Match',
+        rating: 'U/A 13+',
+        duration: '2h 14m',
+        progress: 42,
+        genres: ['Survival', 'Drama', 'Adventure'],
+        cast: 'Liam Mercer, Sofia Alvarez, Henrik Solberg',
+        mood: 'Emotional, Visually Stunning',
+        synopsis: 'Stranded on a fracturing Arctic shelf after a research vessel loses power, two glaciologists race against an oncoming polar vortex.',
+        img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'cw-3': {
+        id: 'cw-3',
+        title: 'Velvet Syndicate',
+        type: 'series',
+        year: 2024,
+        match: '94% Match',
+        rating: 'A',
+        duration: '3 Seasons',
+        progress: 85,
+        genres: ['Crime', 'Drama', 'Heist'],
+        cast: 'Julian Vance, Priya Nair, Matteo Rossi',
+        mood: 'Slick, Clever, Tense',
+        synopsis: 'An art restorer moonlighting as a master forger is forced to orchestrate a museum heist across Milan, Paris, and Vienna.',
+        img: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'cw-4': {
+        id: 'cw-4',
+        title: 'Redline Horizon',
+        type: 'movie',
+        year: 2025,
+        match: '92% Match',
+        rating: 'U/A 16+',
+        duration: '1h 58m',
+        progress: 24,
+        genres: ['Action', 'Racing', 'Thriller'],
+        cast: 'Dante Cruz, Maya Lin, Owen Brooks',
+        mood: 'Adrenaline, Fast-Paced',
+        synopsis: 'A retired endurance driver enters an underground midnight rally across mountain passes to clear his brother\'s debt.',
+        img: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'cw-5': {
+        id: 'cw-5',
+        title: 'Silent Orbit',
+        type: 'series',
+        year: 2026,
+        match: '99% Match',
+        rating: 'U/A 16+',
+        duration: '1 Season',
+        progress: 55,
+        genres: ['Sci-Fi', 'Mystery', 'Space'],
+        cast: 'Amara Okafor, Dr. Leo Klein, Hana Park',
+        mood: 'Mind-Bending, Suspenseful',
+        synopsis: 'A deep-space relay crew intercepts a broadcast from their own station—dated forty-eight hours in the future.',
+        img: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'cw-6': {
+        id: 'cw-6',
+        title: 'Shadow of Kyoto',
+        type: 'movie',
+        year: 2024,
+        match: '96% Match',
+        rating: 'U/A 16+',
+        duration: '2h 06m',
+        progress: 77,
+        genres: ['Action', 'Historical', 'Drama'],
+        cast: 'Hiroshi Watanabe, Yuki Aoi, Ken Watanabe',
+        mood: 'Poetic, Intense, Epic',
+        synopsis: 'In feudal twilight, a lone courier guards an imperial treaty while pursued through misty bamboo forests by rival clans.',
+        img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'cw-7': {
+        id: 'cw-7',
+        title: 'Desert Mirage',
+        type: 'movie',
+        year: 2025,
+        match: '91% Match',
+        rating: 'U/A 13+',
+        duration: '2h 02m',
+        progress: 18,
+        genres: ['Adventure', 'Mystery', 'Drama'],
+        cast: 'Tariq Mansour, Chloe Bennett, Samira Haddad',
+        mood: 'Sweeping, Mysterious',
+        synopsis: 'An archaeologist deciphers a star map buried beneath shifting Saharan dunes, awakening a centuries-old rivalry.',
+        img: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'cw-8': {
+        id: 'cw-8',
+        title: 'Midnight Frequency',
+        type: 'series',
+        year: 2025,
+        match: '93% Match',
+        rating: 'U/A 16+',
+        duration: '2 Seasons',
+        progress: 61,
+        genres: ['Thriller', 'Noir', 'Supernatural'],
+        cast: 'Noah Sterling, Isla Fisher, Victor Hugo',
+        mood: 'Eerie, Gripping',
+        synopsis: 'A late-night radio host begins receiving calls from listeners describing crimes minutes before they happen.',
+        img: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      't-1': {
+        id: 't-1',
+        title: 'Chrome Hearts',
+        type: 'series',
+        year: 2026,
+        match: '98% Match',
+        rating: 'A',
+        duration: '2 Seasons',
+        genres: ['Cyberpunk', 'Action', 'Sci-Fi'],
+        cast: 'Zoe KRAV, Jin Lee, Miles Vance',
+        mood: 'Stylized, Relentless',
+        synopsis: 'A street-level cybernetics mechanic discovers a military-grade AI hidden inside a salvaged android core.',
+        img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      't-2': {
+        id: 't-2',
+        title: 'Obsidian Crown',
+        type: 'series',
+        year: 2026,
+        match: '96% Match',
+        rating: 'U/A 16+',
+        duration: '3 Seasons',
+        genres: ['Fantasy', 'Drama', 'Epic'],
+        cast: 'Alistair Finch, Freya Holm, Gideon Hale',
+        mood: 'Grand, Political, Dark',
+        synopsis: 'As volcanic winter descends on the northern kingdoms, three heirs vie for an ancient throne forged from meteoric iron.',
+        img: 'https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      't-3': {
+        id: 't-3',
+        title: 'Glass Harbor',
+        type: 'movie',
+        year: 2025,
+        match: '94% Match',
+        rating: 'U/A 16+',
+        duration: '2h 09m',
+        genres: ['Crime', 'Noir', 'Thriller'],
+        cast: 'Elias Ward, Clara Oswald, Ray Chen',
+        mood: 'Brooding, Twist-Filled',
+        synopsis: 'A harbor detective investigates a luxury yacht found drifting in dense fog with its entire crew missing.',
+        img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      't-4': {
+        id: 't-4',
+        title: 'Apex Predator',
+        type: 'movie',
+        year: 2026,
+        match: '95% Match',
+        rating: 'U/A 13+',
+        duration: '1h 48m',
+        genres: ['Nature', 'Documentary', 'Adventure'],
+        cast: 'Narrated by David Vance',
+        mood: 'Awe-Inspiring, Raw',
+        synopsis: 'Filmed over four years with ultra-low-light lenses, witness the unseen nocturnal hunts of Earth\'s rarest predators.',
+        img: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      't-5': {
+        id: 't-5',
+        title: 'Zero Hour: Berlin',
+        type: 'series',
+        year: 2025,
+        match: '97% Match',
+        rating: 'A',
+        duration: '2 Seasons',
+        genres: ['Espionage', 'Thriller', 'Action'],
+        cast: 'Lukas Weber, Anya Petrova, Samira Khan',
+        mood: 'Taut, Cerebral',
+        synopsis: 'A double agent caught between rival intelligence agencies has twelve hours to extract a defector before the city locks down.',
+        img: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      't-6': {
+        id: 't-6',
+        title: 'Solaris Drift',
+        type: 'movie',
+        year: 2026,
+        match: '93% Match',
+        rating: 'U/A 13+',
+        duration: '2h 18m',
+        genres: ['Sci-Fi', 'Adventure', 'Drama'],
+        cast: 'Caleb Frost, Dr. Mei Zhou, Theo Grant',
+        mood: 'Visionary, Emotional',
+        synopsis: 'A solar-sail pilot embarks on a one-way voyage toward Jupiter\'s moons to deploy a beacon that could save Earth.',
+        img: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      't-7': {
+        id: 't-7',
+        title: 'Emerald Canopy',
+        type: 'series',
+        year: 2025,
+        match: '91% Match',
+        rating: 'U/A 13+',
+        duration: '1 Season',
+        genres: ['Adventure', 'Mystery', 'Nature'],
+        cast: 'Mateo Silva, Dr. Elena Rostova',
+        mood: 'Lush, Thrilling',
+        synopsis: 'Deep inside an uncharted Amazonian plateau, a botanical expedition stumbles upon an ancient terraced citadel.',
+        img: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      't-8': {
+        id: 't-8',
+        title: 'Ironbound',
+        type: 'movie',
+        year: 2025,
+        match: '94% Match',
+        rating: 'A',
+        duration: '2h 04m',
+        genres: ['Action', 'Crime', 'Thriller'],
+        cast: 'Idris Cole, Viktor Drago, Maya Brooks',
+        mood: 'Gritty, Hard-Hitting',
+        synopsis: 'An armored transport driver trapped in a flooded tunnel must outsmart a mercenary crew hunting a classified cargo.',
+        img: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'p-1': {
+        id: 'p-1',
+        title: 'Cipher Rain',
+        type: 'series',
+        year: 2026,
+        match: '97% Match',
+        rating: 'U/A 16+',
+        duration: '2 Seasons',
+        genres: ['Cyberpunk', 'Thriller', 'Sci-Fi'],
+        cast: 'Sora Kim, Jack Vance, Nina Patel',
+        mood: 'Neon-Soaked, Clever',
+        synopsis: 'A freelance hacker uncovers an algorithm that predicts stock market crashes—and assassinations—down to the second.',
+        img: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'p-2': {
+        id: 'p-2',
+        title: 'Alpine Ghosts',
+        type: 'movie',
+        year: 2025,
+        match: '92% Match',
+        rating: 'U/A 16+',
+        duration: '1h 56m',
+        genres: ['Thriller', 'Mystery', 'Survival'],
+        cast: 'Jonas Lind, Clara Moreau, Felix Berg',
+        mood: 'Chilling, Atmospheric',
+        synopsis: 'A mountain rescue team answering a distress flare discovers an abandoned weather station whose logs were updated minutes ago.',
+        img: 'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'p-3': {
+        id: 'p-3',
+        title: 'Blackwater Run',
+        type: 'movie',
+        year: 2024,
+        match: '90% Match',
+        rating: 'A',
+        duration: '2h 11m',
+        genres: ['Action', 'Thriller', 'Crime'],
+        cast: 'Cole Mercer, Elena Cruz, Marcus Vance',
+        mood: 'Explosive, Tense',
+        synopsis: 'A former coast guard commander intercepts a ghost freighter carrying contraband that puts his coastal town in the crosshairs.',
+        img: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=500&h=750&q=80'
+      },
+      'p-4': {
+        id: 'p-4',
+        title: 'Nocturne City',
+        type: 'series',
+        year: 2025,
+        match: '95% Match',
+        rating: 'A',
+        duration: '2 Seasons',
+        genres: ['Noir', 'Crime', 'Drama'],
+        cast: 'Arthur Pendelton, Vera Cruz, Leo Vance',
+        mood: 'Moody, Jazz-Infused',
+        synopsis: 'A jazz trumpeter witnesses a mob hit in 1960s Chicago and becomes the key witness in a citywide corruption trial.',
+        img: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=800&q=80',
+        poster: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=500&h=750&q=80'
+      }
+    };
+
+    const ROWS_CONFIG = [
+      {
+        id: 'row-mylist',
+        title: 'My List',
+        type: 'landscape',
+        isMyList: true,
+        items: [] // Populated dynamically
+      },
+      {
+        id: 'row-continue',
+        title: 'Continue Watching',
+        type: 'continue',
+        items: ['cw-1', 'cw-2', 'cw-3', 'cw-4', 'cw-5', 'cw-6', 'cw-7', 'cw-8']
+      },
+      {
+        id: 'row-trending',
+        title: 'Trending Now',
+        type: 'landscape',
+        items: ['hero-1', 't-1', 't-2', 't-3', 't-4', 't-5', 't-6', 't-7', 't-8']
+      },
+      {
+        id: 'row-top10',
+        title: 'Top 10 TV Shows Today',
+        type: 'top10',
+        items: ['hero-1', 'cw-1', 't-1', 't-2', 't-5', 'cw-5', 'p-1', 'cw-3', 'cw-8', 'p-4']
+      },
+      {
+        id: 'row-popular',
+        title: 'Popular on Netflix',
+        type: 'landscape',
+        items: ['p-1', 'p-2', 'p-3', 'p-4', 'cw-6', 't-3', 'cw-2', 't-6']
+      },
+      {
+        id: 'row-scifi',
+        title: 'Sci-Fi & Cyberpunk Thrillers',
+        type: 'landscape',
+        items: ['cw-1', 'cw-5', 't-1', 'p-1', 'hero-1', 't-6', 'cw-8', 't-8']
+      },
+      {
+        id: 'row-action',
+        title: 'Action & Adventure',
+        type: 'landscape',
+        items: ['cw-4', 'cw-6', 't-5', 't-8', 'p-3', 'cw-7', 't-7', 'p-2']
+      }
+    ];
+
+    /* ==========================================================================
+       2. APPLICATION STATE
+       ========================================================================== */
+    const state = {
+      myList: new Set(['hero-1', 'cw-5']),
+      liked: new Set(['cw-1']),
+      activeFilter: 'all',
+      searchQuery: '',
+      muted: true,
+      modalItemId: null,
+      playerPlaying: false,
+      playerTimer: null,
+      playerSeconds: 14,
+      playerMuted: false
+    };
+
+    /* ==========================================================================
+       3. SVG ICON HELPERS
+       ========================================================================== */
+    const ICONS = {
+      play: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8V4z"/></svg>`,
+      plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+      check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+      like: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>`,
+      chevronDown: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
+      arrowLeft: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>`,
+      arrowRight: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>`
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    /* ==========================================================================
+       4. RENDER CAROUSEL ROWS & CARDS
+       ========================================================================== */
+    function createLandscapeCard(item, showProgress = false) {
+      const inList = state.myList.has(item.id);
+      const isLiked = state.liked.has(item.id);
+      const genresHtml = item.genres.map((g, i) =>
+        i === 0 ? `<span>${g}</span>` : `<span class="genre-dot">&bull;</span><span>${g}</span>`
+      ).join('');
+
+      const progressHtml = showProgress && item.progress
+        ? `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${item.progress}%"></div></div>`
+        : '';
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.id = item.id;
+
+      card.innerHTML = `
+        <div class="card-thumb-wrap">
+          <img class="card-thumb" src="${item.img}" alt="${item.title}" loading="lazy"
+               onerror="this.src='https://placehold.co/480x270/222222/ffffff?text=${encodeURIComponent(item.title)}'" />
+          <div class="card-title-overlay">${item.title}</div>
+        </div>
+        ${progressHtml}
+        <div class="card-drawer">
+          <div class="drawer-actions">
+            <div class="drawer-actions-left">
+              <button class="icon-circle play-circle" data-action="play" title="Play">${ICONS.play}</button>
+              <button class="icon-circle ${inList ? 'active-state' : ''}" data-action="list" title="${inList ? 'Remove from My List' : 'Add to My List'}">
+                ${inList ? ICONS.check : ICONS.plus}
+              </button>
+              <button class="icon-circle ${isLiked ? 'active-state' : ''}" data-action="like" title="I like this">
+                ${ICONS.like}
+              </button>
+            </div>
+            <button class="icon-circle" data-action="info" title="More Info">${ICONS.chevronDown}</button>
+          </div>
+          <div class="drawer-meta">
+            <span class="meta-match">${item.match}</span>
+            <span class="meta-rating">${item.rating}</span>
+            <span class="meta-duration">${item.duration}</span>
+            <span class="meta-hd">HD</span>
+          </div>
+          <div class="drawer-genres">${genresHtml}</div>
+        </div>
+      `;
+
+      card.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (btn) {
+          e.stopPropagation();
+          const action = btn.dataset.action;
+          if (action === 'play') openPlayer(item.id);
+          if (action === 'list') toggleMyList(item.id);
+          if (action === 'like') toggleLike(item.id);
+          if (action === 'info') openModal(item.id);
+          return;
+        }
+        openModal(item.id);
+      });
+
+      return card;
+    }
+
+    function createTop10Card(item, rank) {
+      const card = document.createElement('div');
+      card.className = 'top10-card';
+      card.dataset.id = item.id;
+
+      // Authentic large outlined SVG number
+      const fontSize = rank === 10 ? 155 : 195;
+      const xPos = rank === 10 ? 2 : 18;
+
+      card.innerHTML = `
+        <svg class="top10-svg" viewBox="0 0 140 200" aria-hidden="true">
+          <text x="${xPos}" y="176" font-family="Inter, Helvetica Neue, Arial, sans-serif" font-weight="900"
+                font-size="${fontSize}" fill="#000000" stroke="#595959" stroke-width="5" letter-spacing="-14">
+            ${rank}
+          </text>
+        </svg>
+        <div class="top10-poster-wrap">
+          <img class="top10-poster" src="${item.poster}" alt="${item.title}" loading="lazy"
+               onerror="this.src='https://placehold.co/300x450/222222/ffffff?text=${encodeURIComponent(item.title)}'" />
+          <div class="card-title-overlay">${item.title}</div>
+        </div>
+      `;
+
+      card.addEventListener('click', () => openModal(item.id));
+      return card;
+    }
+
+    function matchesFilterAndSearch(item) {
+      if (state.activeFilter === 'series' && item.type !== 'series') return false;
+      if (state.activeFilter === 'movie' && item.type !== 'movie') return false;
+      if (state.activeFilter === 'mylist' && !state.myList.has(item.id)) return false;
+
+      if (state.searchQuery.trim() !== '') {
+        const q = state.searchQuery.toLowerCase();
+        const haystack = `${item.title} ${item.genres.join(' ')} ${item.cast}`.toLowerCase();
+        return haystack.includes(q);
+      }
+      return true;
+    }
+
+    function renderRows() {
+      const main = document.getElementById('mainContent');
+      main.innerHTML = '';
+
+      const hero = document.getElementById('heroSection');
+      const searchBar = document.getElementById('searchStatusBar');
+      const searchDisplay = document.getElementById('searchQueryDisplay');
+
+      const isSearching = state.searchQuery.trim() !== '';
+      hero.style.display = isSearching ? 'none' : 'flex';
+      main.style.marginTop = isSearching ? '0px' : '-110px';
+      searchBar.classList.toggle('visible', isSearching);
+      searchDisplay.textContent = `"${state.searchQuery.trim()}"`;
+
+      let totalRendered = 0;
+
+      ROWS_CONFIG.forEach((row) => {
+        const itemIds = row.isMyList ? Array.from(state.myList) : row.items;
+        const filteredItems = itemIds
+          .map((id) => CATALOG[id])
+          .filter((item) => item && matchesFilterAndSearch(item));
+
+        if (filteredItems.length === 0) return;
+        if (state.activeFilter === 'mylist' && !row.isMyList) return;
+
+        totalRendered += filteredItems.length;
+
+        const section = document.createElement('section');
+        section.className = 'row-section';
+        section.id = row.id;
+
+        section.innerHTML = `
+          <div class="row-header">
+            <div class="row-title-group">
+              <h2 class="row-title">${row.title}</h2>
+              <span class="explore-all">Explore All &rsaquo;</span>
+            </div>
+            <div class="row-pagination" aria-hidden="true">
+              <span class="page-bar active"></span>
+              <span class="page-bar"></span>
+              <span class="page-bar"></span>
+            </div>
+          </div>
+          <div class="carousel-wrapper">
+            <button class="carousel-arrow left" aria-label="Scroll left">${ICONS.arrowLeft}</button>
+            <div class="carousel-track"></div>
+            <button class="carousel-arrow right" aria-label="Scroll right">${ICONS.arrowRight}</button>
+          </div>
+        `;
+
+        const track = section.querySelector('.carousel-track');
+        filteredItems.forEach((item, idx) => {
+          if (row.type === 'top10') {
+            track.appendChild(createTop10Card(item, idx + 1));
+          } else {
+            track.appendChild(createLandscapeCard(item, row.type === 'continue'));
+          }
+        });
+
+        // Carousel arrow scrolling & pagination indicator updates
+        const leftBtn = section.querySelector('.carousel-arrow.left');
+        const rightBtn = section.querySelector('.carousel-arrow.right');
+        const bars = section.querySelectorAll('.page-bar');
+
+        const scrollAmount = () => Math.max(track.clientWidth * 0.78, 320);
+
+        leftBtn.addEventListener('click', () => {
+          track.scrollBy({ left: -scrollAmount(), behavior: 'smooth' });
+        });
+        rightBtn.addEventListener('click', () => {
+          track.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
+        });
+
+        track.addEventListener('scroll', () => {
+          const maxScroll = track.scrollWidth - track.clientWidth;
+          if (maxScroll <= 0) return;
+          const ratio = track.scrollLeft / maxScroll;
+          const activeIdx = ratio < 0.33 ? 0 : ratio < 0.75 ? 1 : 2;
+          bars.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+        });
+
+        main.appendChild(section);
+      });
+
+      if (totalRendered === 0) {
+        main.innerHTML = `
+          <div style="padding: 120px var(--side-padding); text-align: center; color: #b3b3b3;">
+            <p style="font-size: 18px; margin-bottom: 10px;">No titles matched your current view.</p>
+            <p style="font-size: 14px; color: #808080;">Try another search term or add titles to My List.</p>
+          </div>
+        `;
+      }
+    }
+
+    /* ==========================================================================
+       5. MY LIST & LIKE TOGGLES
+       ========================================================================== */
+    function toggleMyList(id) {
+      const item = CATALOG[id];
+      if (!item) return;
+      if (state.myList.has(id)) {
+        state.myList.delete(id);
+        showToast(`Removed "${item.title}" from My List`);
+      } else {
+        state.myList.add(id);
+        showToast(`Added "${item.title}" to My List`);
+      }
+      renderRows();
+      if (state.modalItemId === id) updateModalButtons(id);
+    }
+
+    function toggleLike(id) {
+      const item = CATALOG[id];
+      if (!item) return;
+      if (state.liked.has(id)) {
+        state.liked.delete(id);
+      } else {
+        state.liked.add(id);
+        showToast(`Rated "${item.title}" thumbs up`);
+      }
+      renderRows();
+      if (state.modalItemId === id) updateModalButtons(id);
+    }
+
+    /* ==========================================================================
+       6. "MORE INFO" DETAIL MODAL
+       ========================================================================== */
+    const modal = document.getElementById('detailModal');
+
+    function updateModalButtons(id) {
+      const listBtn = document.getElementById('modalListBtn');
+      const likeBtn = document.getElementById('modalLikeBtn');
+      const inList = state.myList.has(id);
+      const isLiked = state.liked.has(id);
+
+      listBtn.innerHTML = inList ? ICONS.check : ICONS.plus;
+      listBtn.classList.toggle('active-state', inList);
+      likeBtn.classList.toggle('active-state', isLiked);
+    }
+
+    function openModal(id) {
+      const item = CATALOG[id];
+      if (!item) return;
+      state.modalItemId = id;
+
+      document.getElementById('modalHeroImg').src = item.img;
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalMatch').textContent = item.match;
+      document.getElementById('modalYear').textContent = item.year;
+      document.getElementById('modalRating').textContent = item.rating;
+      document.getElementById('modalDuration').textContent = item.duration;
+      document.getElementById('modalSynopsis').textContent = item.synopsis;
+      document.getElementById('modalCast').textContent = item.cast;
+      document.getElementById('modalGenres').textContent = item.genres.join(', ');
+      document.getElementById('modalMood').textContent = item.mood;
+
+      updateModalButtons(id);
+
+      // Populate "More Like This" 3-column grid
+      const grid = document.getElementById('moreLikeGrid');
+      grid.innerHTML = '';
+      const related = Object.values(CATALOG)
+        .filter((x) => x.id !== id)
+        .slice(0, 6);
+
+      related.forEach((rel) => {
+        const card = document.createElement('div');
+        card.className = 'mlt-card';
+        card.innerHTML = `
+          <div class="mlt-thumb-wrap">
+            <img src="${rel.img}" alt="${rel.title}" loading="lazy"
+                 onerror="this.src='https://placehold.co/320x180/222222/ffffff?text=${encodeURIComponent(rel.title)}'" />
+            <span class="mlt-duration">${rel.duration}</span>
+          </div>
+          <div class="mlt-body">
+            <div class="mlt-top">
+              <div>
+                <span class="meta-match">${rel.match}</span>
+                <span class="meta-rating" style="margin-left:6px;">${rel.rating}</span>
+              </div>
+              <span style="color:#999;">${rel.year}</span>
+            </div>
+            <div style="font-weight:700; font-size:13px; margin-bottom:5px;">${rel.title}</div>
+            <p class="mlt-desc">${rel.synopsis}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => openModal(rel.id));
+        grid.appendChild(card);
+      });
+
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      state.modalItemId = null;
+    }
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.getElementById('modalPlayBtn').addEventListener('click', () => {
+      const id = state.modalItemId;
+      closeModal();
+      if (id) openPlayer(id);
+    });
+    document.getElementById('modalListBtn').addEventListener('click', () => {
+      if (state.modalItemId) toggleMyList(state.modalItemId);
+    });
+    document.getElementById('modalLikeBtn').addEventListener('click', () => {
+      if (state.modalItemId) toggleLike(state.modalItemId);
+    });
+
+    /* ==========================================================================
+       7. FULL-SCREEN MOCK VIDEO PLAYER
+       ========================================================================== */
+    const playerOverlay = document.getElementById('playerOverlay');
+    const scrubber = document.getElementById('playerScrubber');
+    const currentTimeEl = document.getElementById('playerCurrentTime');
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updatePlayerIcons() {
+      const pauseSvg = `<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>`;
+      const playSvg = `<path d="M6 4l15 8-15 8V4z"></path>`;
+      document.getElementById('playerBigIcon').innerHTML = state.playerPlaying ? pauseSvg : playSvg;
+      document.getElementById('playerSmallIcon').innerHTML = state.playerPlaying ? pauseSvg : playSvg;
+      document.getElementById('playerStatusText').textContent = state.playerPlaying ? 'Playing Preview' : 'Paused';
+    }
+
+    function togglePlayerPlayback() {
+      state.playerPlaying = !state.playerPlaying;
+      updatePlayerIcons();
+      clearInterval(state.playerTimer);
+      if (state.playerPlaying) {
+        state.playerTimer = setInterval(() => {
+          state.playerSeconds = (state.playerSeconds + 1) % 2900;
+          currentTimeEl.textContent = formatTime(state.playerSeconds);
+          scrubber.value = Math.min(100, Math.round((state.playerSeconds / 2900) * 100));
+        }, 1000);
+      }
+    }
+
+    function openPlayer(id) {
+      const item = CATALOG[id] || CATALOG['hero-1'];
+      document.getElementById('playerBgImg').src = item.img;
+      document.getElementById('playerHeaderTitle').textContent = item.title;
+      document.getElementById('playerFooterTitle').textContent = `${item.title} • ${item.duration}`;
+      state.playerSeconds = 14;
+      currentTimeEl.textContent = formatTime(state.playerSeconds);
+      scrubber.value = 5;
+
+      playerOverlay.classList.add('open');
+      playerOverlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+
+      state.playerPlaying = false;
+      togglePlayerPlayback();
+    }
+
+    function closePlayer() {
+      clearInterval(state.playerTimer);
+      state.playerPlaying = false;
+      playerOverlay.classList.remove('open');
+      playerOverlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('playerCloseBtn').addEventListener('click', closePlayer);
+    document.getElementById('playerCloseX').addEventListener('click', closePlayer);
+    document.getElementById('playerBigToggle').addEventListener('click', togglePlayerPlayback);
+    document.getElementById('playerPlayPauseBtn').addEventListener('click', togglePlayerPlayback);
+
+    scrubber.addEventListener('input', (e) => {
+      state.playerSeconds = Math.round((Number(e.target.value) / 100) * 2900);
+      currentTimeEl.textContent = formatTime(state.playerSeconds);
+    });
+
+    document.getElementById('playerVolBtn').addEventListener('click', () => {
+      state.playerMuted = !state.playerMuted;
+      document.getElementById('playerVolIcon').innerHTML = state.playerMuted
+        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
+        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
+    });
+
+    /* ==========================================================================
+       8. NAVIGATION, SEARCH, DROPDOWNS & GLOBAL EVENTS
+       ========================================================================== */
+    // Navbar scroll background transition
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 24);
+    });
+
+    // Hero buttons
+    document.getElementById('heroPlayBtn').addEventListener('click', () => openPlayer('hero-1'));
+    document.getElementById('heroInfoBtn').addEventListener('click', () => openModal('hero-1'));
+
+    // Hero Mute Toggle
+    document.getElementById('muteToggleBtn').addEventListener('click', () => {
+      state.muted = !state.muted;
+      document.getElementById('muteIcon').innerHTML = state.muted
+        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
+        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
+    });
+
+    // Nav Filter Links
+    function setActiveFilter(filter) {
+      state.activeFilter = filter;
+      document.querySelectorAll('[data-filter]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.filter === filter);
+      });
+      renderRows();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-filter]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        setActiveFilter(link.dataset.filter);
+        document.getElementById('mobileBrowseMenu').classList.remove('open');
+      });
+    });
+
+    document.getElementById('custom-logo').addEventListener('click', () => setActiveFilter('all'));
+
+    // Mobile Browse Menu
+    document.getElementById('mobileBrowseBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('mobileBrowseMenu').classList.toggle('open');
+    });
+
+    // Expandable Search Bar
+    const searchBox = document.getElementById('searchBox');
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+
+    document.getElementById('searchToggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      searchBox.classList.toggle('active');
+      if (searchBox.classList.contains('active')) {
+        searchInput.focus();
+      }
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      searchBox.classList.toggle('has-text', state.searchQuery.length > 0);
+      renderRows();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      searchBox.classList.remove('has-text');
+      searchInput.focus();
+      renderRows();
+    });
+
+    // Notifications Dropdown
+    const notifDropdown = document.getElementById('notifDropdown');
+    document.getElementById('notifBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      notifDropdown.classList.toggle('open');
+      document.getElementById('profileDropdown').classList.remove('open');
+      document.getElementById('profileWrapper').classList.remove('open');
+      document.getElementById('notifBadge').style.display = 'none';
+    });
+
+    document.querySelectorAll('.notif-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        notifDropdown.classList.remove('open');
+        openModal(item.dataset.openId);
+      });
+    });
+
+    // Profile Switcher Dropdown
+    const profileWrapper = document.getElementById('profileWrapper');
+    const profileDropdown = document.getElementById('profileDropdown');
+    profileWrapper.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = profileDropdown.classList.toggle('open');
+      profileWrapper.classList.toggle('open', isOpen);
+      notifDropdown.classList.remove('open');
+    });
+
+    document.querySelectorAll('.profile-option[data-profile]').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const name = opt.dataset.profile;
+        const bg = opt.dataset.bg;
+        document.getElementById('activeProfileAvatar').style.background = bg;
+        showToast(`Switched profile to ${name}`);
+      });
+    });
+
+    // Service Code Button
+    document.getElementById('serviceCodeBtn').addEventListener('click', function () {
+      this.textContent = this.textContent === 'Service Code' ? '482-910' : 'Service Code';
+    });
+
+    // Close dropdowns on outside click & modals on Escape
+    document.addEventListener('click', (e) => {
+      if (!searchBox.contains(e.target) && state.searchQuery === '') {
+        searchBox.classList.remove('active');
+      }
+      notifDropdown.classList.remove('open');
+      profileDropdown.classList.remove('open');
+      profileWrapper.classList.remove('open');
+      document.getElementById('mobileBrowseMenu').classList.remove('open');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (playerOverlay.classList.contains('open')) closePlayer();
+        else if (modal.classList.contains('open')) closeModal();
+      }
+    });
+
+    // Initial Render
+    renderRows();
+  </script>
+</body>
+</html>

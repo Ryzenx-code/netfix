@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Who's watching?</title>
+  <style>
+    /* ==========================================================================
+       1. EXACT NETFLIX DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-main: #141414;
+      --bg-surface: #1f1f1f;
+      --bg-elevated: #2a2a2a;
+      --accent-red: #e50914;
+      --error-orange: #e87c03;
+      --text-primary: #ffffff;
+      --text-secondary: #808080;
+      --text-muted: #b3b3b3;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Netflix Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    input {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       2. TOP HEADER BAR WITH CUSTOM LOGO SLOT
+       ========================================================================== */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      padding: 0 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.75) 10%, transparent);
+      z-index: 50;
+    }
+
+    /* EXACT EMPTY LOGO SLOT (92.5px x 25px) */
+    .logo-slot {
+      width: 92.5px;
+      height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       3. PROFILE GATE (WHO'S WATCHING?)
+       ========================================================================== */
+    .profile-gate {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 88px 4% 48px;
+      animation: fadeInGate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeInGate {
+      from { opacity: 0; transform: scale(1.04); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .gate-heading {
+      font-size: clamp(2rem, 3.5vw, 3.5rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      text-align: center;
+      margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+      letter-spacing: -0.01em;
+    }
+
+    .profiles-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(16px, 2.4vw, 32px);
+      max-width: 920px;
+      width: 100%;
+    }
+
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: clamp(84px, 10vw, 160px);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .avatar-box {
+      position: relative;
+      width: clamp(84px, 10vw, 160px);
+      height: clamp(84px, 10vw, 160px);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    /* Inner hover border matching Netflix's exact 3px solid #e5e5e5 */
+    .avatar-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      border: 3px solid transparent;
+      transition: border-color 0.15s ease;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .profile-card:hover .avatar-box::after,
+    .profile-card:focus-visible .avatar-box::after {
+      border-color: #e5e5e5;
+    }
+
+    .avatar-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Kids Badge Accent */
+    .kids-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: linear-gradient(135deg, #ff3b30 0%, #ff9500 50%, #34c759 100%);
+      color: #ffffff;
+      font-size: clamp(9px, 0.8vw, 11px);
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+    }
+
+    /* Manage Mode Edit Overlay */
+    .edit-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 3;
+    }
+
+    .profile-gate.manage-mode .edit-overlay {
+      opacity: 1;
+    }
+
+    .edit-pencil-ring {
+      width: clamp(32px, 3.2vw, 44px);
+      height: clamp(32px, 3.2vw, 44px);
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: rgba(20, 20, 20, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .profile-name {
+      margin-top: 12px;
+      font-size: clamp(13px, 1.3vw, 19px);
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .profile-card:hover .profile-name,
+    .profile-card:focus-visible .profile-name {
+      color: var(--text-primary);
+    }
+
+    .profile-lock-icon {
+      margin-top: 8px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.85;
+      transition: color 0.15s ease;
+    }
+
+    .profile-card:hover .profile-lock-icon {
+      color: #b3b3b3;
+    }
+
+    /* Manage Profiles / Done Button */
+    .manage-btn {
+      margin-top: clamp(2.2rem, 4.5vw, 4rem);
+      padding: 0.6em 1.6em;
+      font-size: clamp(13px, 1.2vw, 17px);
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      border: 1px solid var(--text-secondary);
+      background: transparent;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .manage-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .profile-gate.manage-mode .manage-btn {
+      background-color: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    .profile-gate.manage-mode .manage-btn:hover {
+      background-color: #c00;
+      border-color: #c00;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       4. PROFILE PIN LOCK OVERLAY & IN-BUILT KEYPAD
+       ========================================================================== */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.98);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      overflow-y: auto;
+    }
+
+    .pin-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .pin-top-controls {
+      position: fixed;
+      top: 22px;
+      right: 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 210;
+    }
+
+    .icon-action-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b3b3b3;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+    }
+
+    .icon-action-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .pin-close-btn {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .pin-container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .pin-avatar-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .pin-subtitle {
+      font-size: 14px;
+      color: #b3b3b3;
+      margin-bottom: 8px;
+    }
+
+    .pin-heading {
+      font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 24px;
+      line-height: 1.25;
+    }
+
+    /* 4 Square PIN Input Boxes */
+    .pin-boxes {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .pin-boxes.shake {
+      animation: pinShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-10px); }
+      30% { transform: translateX(10px); }
+      45% { transform: translateX(-8px); }
+      60% { transform: translateX(8px); }
+      75% { transform: translateX(-4px); }
+      90% { transform: translateX(4px); }
+    }
+
+    .pin-box {
+      width: 60px;
+      height: 60px;
+      border: 1px solid #808080;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pin-box.active {
+      border: 2px solid #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .pin-box.error {
+      border-color: var(--error-orange);
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.14s ease;
+    }
+
+    .pin-box.filled .pin-dot {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .pin-error-msg {
+      min-height: 22px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--error-orange);
+      margin-bottom: 18px;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .pin-error-msg.visible {
+      opacity: 1;
+    }
+
+    /* In-Built 3x4 Numeric Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 286px;
+      margin-bottom: 20px;
+    }
+
+    .key-btn {
+      height: 58px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .key-btn:hover {
+      background-color: #333333;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .key-btn:active,
+    .key-btn.pressed {
+      background-color: #444444;
+      transform: scale(0.94);
+      border-color: #ffffff;
+    }
+
+    .key-btn.key-action {
+      font-size: 14px;
+      font-weight: 600;
+      color: #d2d2d2;
+      letter-spacing: 0.4px;
+    }
+
+    .forgot-pin-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .forgot-pin-btn {
+      font-size: 13.5px;
+      color: #808080;
+      transition: color 0.15s ease;
+    }
+
+    .forgot-pin-btn:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .pin-hint-pill {
+      font-size: 13px;
+      color: #e5e5e5;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 14px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .pin-hint-pill.visible {
+      display: inline-block;
+      animation: fadeInGate 0.2s ease;
+    }
+
+    /* ==========================================================================
+       5. EDIT PROFILE MODAL (MANAGE PROFILES MODE)
+       ========================================================================== */
+    .edit-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .edit-modal-backdrop.open {
+      display: flex;
+    }
+
+    .edit-modal {
+      width: 100%;
+      max-width: 500px;
+      background: #181818;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 28px 30px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+    }
+
+    .edit-modal-title {
+      font-size: 26px;
+      font-weight: 500;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #333;
+    }
+
+    .edit-form-row {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+
+    .edit-avatar-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .edit-fields {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      color: #b3b3b3;
+      margin-bottom: 6px;
+    }
+
+    .netflix-input {
+      width: 100%;
+      background: #333333;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      color: #ffffff;
+      font-size: 15px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .netflix-input:focus {
+      border-color: #ffffff;
+      background: #3f3f3f;
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .color-swatch.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #181818 inset;
+    }
+
+    .edit-error {
+      font-size: 13px;
+      color: var(--error-orange);
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    .edit-modal-actions {
+      display: flex;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid #333;
+    }
+
+    .btn-save {
+      background: #ffffff;
+      color: #000000;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 2px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .btn-save:hover {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-cancel {
+      border: 1px solid #808080;
+      color: #808080;
+      font-size: 15px;
+      padding: 10px 22px;
+      border-radius: 2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .btn-cancel:hover {
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    /* ==========================================================================
+       6. UNLOCK TRANSITION (PROFILE ZOOM + RED SPINNER) & WELCOME SCREEN
+       ========================================================================== */
+    .unlock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-main);
+      z-index: 400;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .unlock-screen.active {
+      display: flex;
+    }
+
+    .unlock-avatar-wrap {
+      width: 128px;
+      height: 128px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+      animation: unlockZoom 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes unlockZoom {
+      0% { transform: scale(0.7); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .netflix-spinner {
+      width: 44px;
+      height: 44px;
+      border: 3.5px solid rgba(229, 9, 20, 0.22);
+      border-top-color: var(--accent-red);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .welcome-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeInGate 0.4s ease;
+    }
+
+    .welcome-panel.visible {
+      display: flex;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .welcome-sub {
+      font-size: 15px;
+      color: #b3b3b3;
+      margin-bottom: 28px;
+    }
+
+    .switch-profile-btn {
+      border: 1px solid #808080;
+      color: #e5e5e5;
+      padding: 11px 26px;
+      font-size: 14px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .switch-profile-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    /* ==========================================================================
+       7. RESPONSIVE ADJUSTMENTS
+       ========================================================================== */
+    @media (max-width: 520px) {
+      .pin-box {
+        width: 50px;
+        height: 50px;
+      }
+      .pin-boxes {
+        gap: 10px;
+      }
+      .key-btn {
+        height: 52px;
+        font-size: 20px;
+      }
+      .edit-form-row {
+        flex-direction: column;
+        align-items: center;
+      }
+      .edit-fields {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       TOP HEADER BAR WITH CUSTOM LOGO SLOT
+       ====================================================================== -->
+  <header class="top-header">
+    <div class="logo-slot" id="custom-logo"><!-- INSERT YOUR LOGO HERE --></div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN PROFILE SELECTION GATE
+       ====================================================================== -->
+  <main class="profile-gate" id="profileGate">
+    <h1 class="gate-heading" id="gateHeading">Who's watching?</h1>
+
+    <div class="profiles-row" id="profilesRow" role="list"></div>
+
+    <button class="manage-btn" id="manageBtn" type="button">Manage Profiles</button>
+  </main>
+
+  <!-- ======================================================================
+       PROFILE PIN LOCK OVERLAY & IN-BUILT KEYPAD
+       ====================================================================== -->
+  <section class="pin-overlay" id="pinOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="pin-top-controls">
+      <button class="icon-action-btn" id="soundToggleBtn" type="button" title="Toggle Keypad Sound" aria-label="Toggle Keypad Sound">
+        <svg id="soundIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+      <button class="icon-action-btn pin-close-btn" id="pinCloseBtn" type="button" aria-label="Close PIN screen">&times;</button>
+    </div>
+
+    <div class="pin-container">
+      <div class="pin-avatar-preview" id="pinAvatarPreview"></div>
+      <p class="pin-subtitle">Profile Lock is currently on.</p>
+      <h2 class="pin-heading">Enter your PIN to access this profile.</h2>
+
+      <!-- 4 Square PIN Boxes -->
+      <div class="pin-boxes" id="pinBoxes" aria-label="4-digit PIN entry">
+        <div class="pin-box active" data-idx="0"><span class="pin-dot"></span></div>
+        <div class="pin-box" data-idx="1"><span class="pin-dot"></span></div>
+        <div class="pin-box" data-idx="2"><span class="pin-dot"></span></div>
+        <div class="pin-box" data-idx="3"><span class="pin-dot"></span></div>
+      </div>
+
+      <p class="pin-error-msg" id="pinErrorMsg" role="alert">Whoops, wrong PIN. Please try again.</p>
+
+      <!-- In-Built 3x4 Numeric Keypad -->
+      <div class="keypad" id="keypad">
+        <button class="key-btn" type="button" data-key="1">1</button>
+        <button class="key-btn" type="button" data-key="2">2</button>
+        <button class="key-btn" type="button" data-key="3">3</button>
+        <button class="key-btn" type="button" data-key="4">4</button>
+        <button class="key-btn" type="button" data-key="5">5</button>
+        <button class="key-btn" type="button" data-key="6">6</button>
+        <button class="key-btn" type="button" data-key="7">7</button>
+        <button class="key-btn" type="button" data-key="8">8</button>
+        <button class="key-btn" type="button" data-key="9">9</button>
+        <button class="key-btn key-action" type="button" data-key="clear">Clear</button>
+        <button class="key-btn" type="button" data-key="0">0</button>
+        <button class="key-btn key-action" type="button" data-key="backspace" aria-label="Backspace">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+            <line x1="18" y1="9" x2="12" y2="15"></line>
+            <line x1="12" y1="9" x2="18" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="forgot-pin-wrap">
+        <button class="forgot-pin-btn" id="forgotPinBtn" type="button">Forgot PIN?</button>
+        <span class="pin-hint-pill" id="pinHintPill"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       EDIT PROFILE MODAL (MANAGE PROFILES MODE)
+       ====================================================================== -->
+  <div class="edit-modal-backdrop" id="editModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="edit-modal">
+      <h2 class="edit-modal-title">Edit Profile</h2>
+      <div class="edit-form-row">
+        <div class="edit-avatar-preview" id="editAvatarPreview"></div>
+        <div class="edit-fields">
+          <div>
+            <label class="field-label" for="editNameInput">Profile Name</label>
+            <input class="netflix-input" id="editNameInput" type="text" maxlength="18" placeholder="Name" />
+          </div>
+          <div>
+            <label class="field-label" for="editPinInput">Profile Lock PIN (4 digits)</label>
+            <input class="netflix-input" id="editPinInput" type="text" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" />
+          </div>
+          <div>
+            <span class="field-label">Avatar Color</span>
+            <div class="color-swatches" id="colorSwatches"></div>
+          </div>
+        </div>
+      </div>
+      <p class="edit-error" id="editError"></p>
+      <div class="edit-modal-actions">
+        <button class="btn-save" id="editSaveBtn" type="button">Save</button>
+        <button class="btn-cancel" id="editCancelBtn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       UNLOCK TRANSITION & WELCOME SCREEN
+       ====================================================================== -->
+  <section class="unlock-screen" id="unlockScreen" aria-live="polite">
+    <div class="unlock-avatar-wrap" id="unlockAvatarWrap"></div>
+    <div class="netflix-spinner" id="unlockSpinner"></div>
+    <div class="welcome-panel" id="welcomePanel">
+      <h2 class="welcome-title" id="welcomeTitle">Welcome back</h2>
+      <p class="welcome-sub">Profile unlocked successfully.</p>
+      <button class="switch-profile-btn" id="switchProfileBtn" type="button">Switch Profile</button>
+    </div>
+  </section>
+
+  <script>
+    /* ==========================================================================
+       1. PROFILE DATA, PRESET COLORS & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = 'nf_profiles_v1';
+
+    const AVATAR_THEMES = [
+      { id: 'blue',   bg1: '#0071eb', bg2: '#00b4d8' },
+      { id: 'red',    bg1: '#b81d24', bg2: '#e50914' },
+      { id: 'gold',   bg1: '#d97706', bg2: '#facc15' },
+      { id: 'teal',   bg1: '#0d9488', bg2: '#2dd4bf' },
+      { id: 'purple', bg1: '#6d28d9', bg2: '#a855f7' },
+      { id: 'slate',  bg1: '#334155', bg2: '#64748b' }
+    ];
+
+    const DEFAULT_PROFILES = [
+      { id: 'p1', name: 'Boobesh', pin: '1234', themeId: 'blue', isKids: false },
+      { id: 'p2', name: 'Alex',    pin: '2580', themeId: 'red',  isKids: false },
+      { id: 'p3', name: 'Maya',    pin: '0000', themeId: 'gold', isKids: false },
+      { id: 'p4', name: 'Kids',    pin: '4321', themeId: 'teal', isKids: true  }
+    ];
+
+    function loadProfiles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_PROFILES);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 4) return parsed;
+      } catch (e) {
+        // Fallback to defaults if storage is unavailable
+      }
+      return structuredClone(DEFAULT_PROFILES);
+    }
+
+    function saveProfiles() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profiles));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    const state = {
+      profiles: loadProfiles(),
+      manageMode: false,
+      activeProfileId: null,
+      enteredPin: '',
+      pinLockedInput: false,
+      soundEnabled: true,
+      editingProfileId: null,
+      editingThemeId: 'blue'
+    };
+
+    /* ==========================================================================
+       2. WEB AUDIO API SOUND EFFECTS (CLICK / ERROR / SUCCESS)
+       ========================================================================== */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.045);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } else if (type === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(135, now + 0.18);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } else if (type === 'success') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(660, now + 0.09);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      }
+    }
+
+    /* ==========================================================================
+       3. CLASSIC NETFLIX SMILING AVATAR SVG GENERATOR
+       ========================================================================== */
+    function getTheme(themeId) {
+      return AVATAR_THEMES.find((t) => t.id === themeId) || AVATAR_THEMES[0];
+    }
+
+    function renderAvatarSVG(profile, uidSuffix = '') {
+      const theme = getTheme(profile.themeId);
+      const gradId = `grad_${profile.id}_${uidSuffix}`;
+      return `
+        <svg class="avatar-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${theme.bg1}" />
+              <stop offset="100%" stop-color="${theme.bg2}" />
+            </linearGradient>
+          </defs>
+          <rect width="160" height="160" fill="url(#${gradId})" />
+          <!-- Classic Netflix-style smiling face -->
+          <circle cx="52" cy="64" r="10.5" fill="#ffffff" />
+          <circle cx="108" cy="64" r="10.5" fill="#ffffff" />
+          <path d="M44 98 C58 124, 102 124, 116 98" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" />
+        </svg>
+        ${profile.isKids ? '<span class="kids-pill">KIDS</span>' : ''}
+      `;
+    }
+
+    /* ==========================================================================
+       4. RENDER PROFILES ROW
+       ========================================================================== */
+    const profilesRow = document.getElementById('profilesRow');
+    const profileGate = document.getElementById('profileGate');
+    const gateHeading = document.getElementById('gateHeading');
+    const manageBtn = document.getElementById('manageBtn');
+
+    function renderProfiles() {
+      profilesRow.innerHTML = '';
+      state.profiles.forEach((profile) => {
+        const card = document.createElement('div');
+        card.className = 'profile-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `${profile.name} profile, PIN locked`);
+
+        card.innerHTML = `
+          <div class="avatar-box">
+            ${renderAvatarSVG(profile, 'card')}
+            <div class="edit-overlay">
+              <div class="edit-pencil-ring">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <span class="profile-name">${profile.name}</span>
+          <span class="profile-lock-icon" title="PIN Lock Active">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+          </span>
+        `;
+
+        const handleSelect = () => {
+          if (state.manageMode) {
+            openEditModal(profile.id);
+          } else {
+            openPinOverlay(profile.id);
+          }
+        };
+
+        card.addEventListener('click', handleSelect);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleSelect();
+          }
+        });
+
+        profilesRow.appendChild(card);
+      });
+    }
+
+    manageBtn.addEventListener('click', () => {
+      state.manageMode = !state.manageMode;
+      profileGate.classList.toggle('manage-mode', state.manageMode);
+      gateHeading.textContent = state.manageMode ? 'Manage Profiles:' : "Who's watching?";
+      manageBtn.textContent = state.manageMode ? 'Done' : 'Manage Profiles';
+    });
+
+    /* ==========================================================================
+       5. PROFILE PIN LOCK OVERLAY & IN-BUILT KEYPAD LOGIC
+       ========================================================================== */
+    const pinOverlay = document.getElementById('pinOverlay');
+    const pinAvatarPreview = document.getElementById('pinAvatarPreview');
+    const pinBoxesEl = document.getElementById('pinBoxes');
+    const pinBoxNodes = Array.from(pinBoxesEl.querySelectorAll('.pin-box'));
+    const pinErrorMsg = document.getElementById('pinErrorMsg');
+    const pinHintPill = document.getElementById('pinHintPill');
+
+    function openPinOverlay(profileId) {
+      const profile = state.profiles.find((p) => p.id === profileId);
+      if (!profile) return;
+
+      state.activeProfileId = profileId;
+      state.enteredPin = '';
+      state.pinLockedInput = false;
+
+      pinAvatarPreview.innerHTML = renderAvatarSVG(profile, 'pin');
+      pinErrorMsg.classList.remove('visible');
+      pinHintPill.classList.remove('visible');
+      pinHintPill.textContent = `Current PIN for ${profile.name}: ${profile.pin}`;
+      syncPinBoxes();
+
+      pinOverlay.classList.add('open');
+      pinOverlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closePinOverlay() {
+      pinOverlay.classList.remove('open');
+      pinOverlay.setAttribute('aria-hidden', 'true');
+      state.activeProfileId = null;
+      state.enteredPin = '';
+      state.pinLockedInput = false;
+    }
+
+    function syncPinBoxes(isError = false) {
+      const len = state.enteredPin.length;
+      pinBoxNodes.forEach((box, i) => {
+        box.classList.toggle('filled', i < len);
+        box.classList.toggle('active', !isError && i === len);
+        box.classList.toggle('error', isError);
+      });
+    }
+
+    function handlePinKey(key) {
+      if (!pinOverlay.classList.contains('open') || state.pinLockedInput) return;
+
+      pinErrorMsg.classList.remove('visible');
+
+      if (key === 'clear') {
+        playTone('click');
+        state.enteredPin = '';
+        syncPinBoxes();
+        return;
+      }
+
+      if (key === 'backspace') {
+        if (state.enteredPin.length > 0) {
+          playTone('click');
+          state.enteredPin = state.enteredPin.slice(0, -1);
+          syncPinBoxes();
+        }
+        return;
+      }
+
+      if (/^[0-9]$/.test(key) && state.enteredPin.length < 4) {
+        playTone('click');
+        state.enteredPin += key;
+        syncPinBoxes();
+
+        if (state.enteredPin.length === 4) {
+          validatePin();
+        }
+      }
+    }
+
+    function validatePin() {
+      const profile = state.profiles.find((p) => p.id === state.activeProfileId);
+      if (!profile) return;
+
+      state.pinLockedInput = true;
+
+      if (state.enteredPin === profile.pin) {
+        playTone('success');
+        setTimeout(() => {
+          closePinOverlay();
+          triggerUnlockTransition(profile);
+        }, 180);
+      } else {
+        playTone('error');
+        syncPinBoxes(true);
+        pinErrorMsg.classList.add('visible');
+        pinBoxesEl.classList.remove('shake');
+        void pinBoxesEl.offsetWidth; // Reflow to restart shake animation
+        pinBoxesEl.classList.add('shake');
+
+        setTimeout(() => {
+          state.enteredPin = '';
+          state.pinLockedInput = false;
+          syncPinBoxes(false);
+        }, 560);
+      }
+    }
+
+    // On-screen keypad click listeners
+    document.getElementById('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('.key-btn');
+      if (!btn) return;
+      handlePinKey(btn.dataset.key);
+    });
+
+    // Physical keyboard sync with visual press highlight on on-screen keypad
+    function flashKeyVisual(keyVal) {
+      const btn = document.querySelector(`.key-btn[data-key="${keyVal}"]`);
+      if (!btn) return;
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 130);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (editModalBackdrop.classList.contains('open')) {
+        if (e.key === 'Escape') closeEditModal();
+        return;
+      }
+
+      if (!pinOverlay.classList.contains('open')) return;
+
+      if (e.key === 'Escape') {
+        closePinOverlay();
+      } else if (/^[0-9]$/.test(e.key)) {
+        flashKeyVisual(e.key);
+        handlePinKey(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        flashKeyVisual('backspace');
+        handlePinKey('backspace');
+      } else if (e.key === 'Delete') {
+        flashKeyVisual('clear');
+        handlePinKey('clear');
+      }
+    });
+
+    document.getElementById('pinCloseBtn').addEventListener('click', closePinOverlay);
+
+    document.getElementById('forgotPinBtn').addEventListener('click', () => {
+      pinHintPill.classList.toggle('visible');
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').innerHTML = state.soundEnabled
+        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`
+        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+    });
+
+    /* ==========================================================================
+       6. MANAGE PROFILES: EDIT PROFILE MODAL
+       ========================================================================== */
+    const editModalBackdrop = document.getElementById('editModalBackdrop');
+    const editAvatarPreview = document.getElementById('editAvatarPreview');
+    const editNameInput = document.getElementById('editNameInput');
+    const editPinInput = document.getElementById('editPinInput');
+    const colorSwatches = document.getElementById('colorSwatches');
+    const editError = document.getElementById('editError');
+
+    function renderEditPreview(profile) {
+      const tempProfile = { ...profile, themeId: state.editingThemeId };
+      editAvatarPreview.innerHTML = renderAvatarSVG(tempProfile, 'edit');
+    }
+
+    function openEditModal(profileId) {
+      const profile = state.profiles.find((p) => p.id === profileId);
+      if (!profile) return;
+
+      state.editingProfileId = profileId;
+      state.editingThemeId = profile.themeId;
+
+      editNameInput.value = profile.name;
+      editPinInput.value = profile.pin;
+      editError.textContent = '';
+
+      renderEditPreview(profile);
+
+      colorSwatches.innerHTML = '';
+      AVATAR_THEMES.forEach((t) => {
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.className = `color-swatch${t.id === state.editingThemeId ? ' selected' : ''}`;
+        swatch.style.background = `linear-gradient(135deg, ${t.bg1}, ${t.bg2})`;
+        swatch.setAttribute('aria-label', `Select ${t.id} color`);
+        swatch.addEventListener('click', () => {
+          state.editingThemeId = t.id;
+          colorSwatches.querySelectorAll('.color-swatch').forEach((s) => s.classList.remove('selected'));
+          swatch.classList.add('selected');
+          renderEditPreview(profile);
+        });
+        colorSwatches.appendChild(swatch);
+      });
+
+      editModalBackdrop.classList.add('open');
+      editModalBackdrop.setAttribute('aria-hidden', 'false');
+      editNameInput.focus();
+    }
+
+    function closeEditModal() {
+      editModalBackdrop.classList.remove('open');
+      editModalBackdrop.setAttribute('aria-hidden', 'true');
+      state.editingProfileId = null;
+    }
+
+    // Restrict PIN input to digits only
+    editPinInput.addEventListener('input', () => {
+      editPinInput.value = editPinInput.value.replace(/\D/g, '').slice(0, 4);
+    });
+
+    document.getElementById('editSaveBtn').addEventListener('click', () => {
+      const name = editNameInput.value.trim();
+      const pin = editPinInput.value.trim();
+
+      if (!name) {
+        editError.textContent = 'Please enter a profile name.';
+        return;
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        editError.textContent = 'PIN must be exactly 4 digits.';
+        return;
+      }
+
+      const profile = state.profiles.find((p) => p.id === state.editingProfileId);
+      if (profile) {
+        profile.name = name;
+        profile.pin = pin;
+        profile.themeId = state.editingThemeId;
+        saveProfiles();
+        renderProfiles();
+      }
+      closeEditModal();
+    });
+
+    document.getElementById('editCancelBtn').addEventListener('click', closeEditModal);
+    editModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === editModalBackdrop) closeEditModal();
+    });
+
+    /* ==========================================================================
+       7. UNLOCK TRANSITION & WELCOME SCREEN
+       ========================================================================== */
+    const unlockScreen = document.getElementById('unlockScreen');
+    const unlockAvatarWrap = document.getElementById('unlockAvatarWrap');
+    const unlockSpinner = document.getElementById('unlockSpinner');
+    const welcomePanel = document.getElementById('welcomePanel');
+    const welcomeTitle = document.getElementById('welcomeTitle');
+
+    function triggerUnlockTransition(profile) {
+      unlockAvatarWrap.innerHTML = renderAvatarSVG(profile, 'unlock');
+      unlockSpinner.style.display = 'block';
+      welcomePanel.classList.remove('visible');
+      unlockScreen.classList.add('active');
+
+      setTimeout(() => {
+        unlockSpinner.style.display = 'none';
+        welcomeTitle.textContent = `Welcome back, ${profile.name}`;
+        welcomePanel.classList.add('visible');
+      }, 1100);
+    }
+
+    document.getElementById('switchProfileBtn').addEventListener('click', () => {
+      unlockScreen.classList.remove('active');
+    });
+
+    // Initial render
+    renderProfiles();
+  </script>
+</body>
+</html>
