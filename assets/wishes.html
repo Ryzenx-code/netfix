@@ -3,13 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d0f" />
   <title>BESTIEFLIX — Squad Wishes</title>
+  <meta name="description" content="Heartfelt birthday notes and cast & crew wishes from friends." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BESTIEFLIX — Squad Wishes" />
+  <meta property="og:description" content="Read birthday notes from the entire cast & crew." />
+  <meta property="og:image" content="/src/assets/images/memory_patio_toast_1797237005573.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <style>
     /* ==========================================================================
        1. EXACT NETFLIX DESIGN TOKENS & RESET
        ========================================================================== */
     :root {
-      --bg-main: #141414;
+      --bg-main: #0d0d0f;
       --bg-surface: #181818;
       --bg-elevated: #232323;
       --accent-red: #e50914;
@@ -30,7 +37,7 @@
 
     html, body {
       min-height: 100%;
-      background-color: var(--bg-main);
+      background-color: #0d0d0f;
       color: var(--text-primary);
       font-family: 'Netflix Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -40,18 +47,77 @@
     }
 
     body {
-      animation: pageFadeIn 0.35s ease;
+      opacity: 0;
+      transition: opacity 350ms ease-out;
+    }
+
+    body.page-ready {
+      opacity: 1;
     }
 
     body.page-fade-out {
-      opacity: 0;
+      opacity: 0 !important;
       transition: opacity 250ms ease;
       pointer-events: none;
     }
 
-    @keyframes pageFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    /* Subtle Ambient Dark Gradient Background */
+    #ambientBg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #0d0d0f;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .orb-crimson {
+      width: min(70vw, 800px);
+      height: min(70vw, 800px);
+      top: -20%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(229, 9, 20, 0.12) 0%, rgba(229, 9, 20, 0) 70%);
+      animation: ambientFloatA 22s ease-in-out infinite alternate;
+    }
+
+    .orb-indigo {
+      width: min(68vw, 760px);
+      height: min(68vw, 760px);
+      bottom: -24%;
+      right: -12%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0) 70%);
+      animation: ambientFloatB 25s ease-in-out infinite alternate;
+    }
+
+    .orb-violet {
+      width: min(60vw, 660px);
+      height: min(60vw, 660px);
+      top: 28%;
+      left: 44%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.09) 0%, rgba(124, 58, 237, 0) 70%);
+      animation: ambientFloatC 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientFloatA {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(10vw, 4vh, 0) scale(1.06); }
+    }
+
+    @keyframes ambientFloatB {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-8vw, -6vh, 0) scale(1.05); }
+    }
+
+    @keyframes ambientFloatC {
+      0%   { transform: translate3d(-8%, -4%, 0) scale(0.96); }
+      100% { transform: translate3d(6%, 8%, 0) scale(1.05); }
     }
 
     button {
@@ -106,10 +172,21 @@
     }
 
     .logo-slot {
-      min-width: 95px;
-      height: 30px;
+      width: 118px;
+      height: 36px;
       display: flex;
       align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-slot img {
+      height: 82px;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      display: block;
       flex-shrink: 0;
     }
 
@@ -136,17 +213,20 @@
     }
 
     .active-avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 4px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       overflow: hidden;
       flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
     }
 
-    .active-avatar svg {
+    .active-avatar svg,
+    .active-avatar img {
       width: 100%;
       height: 100%;
       display: block;
+      object-fit: cover;
     }
 
     .active-avatar .kids-pill {
@@ -158,6 +238,31 @@
       color: #e5e5e5;
       font-weight: 500;
       white-space: nowrap;
+    }
+
+    .nav-sound-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #d4d4dc;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .nav-sound-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.36);
+      transform: scale(1.06);
+    }
+
+    .nav-sound-btn.is-muted {
+      color: #8c8c96;
+      border-color: rgba(229, 9, 20, 0.35);
     }
 
     .switch-btn {
@@ -186,6 +291,8 @@
        3. CAST & CREW WISHES GRID
        ========================================================================== */
     .page-shell {
+      position: relative;
+      z-index: 10;
       max-width: 1240px;
       margin: 0 auto;
       padding: 104px var(--side-padding) 80px;
@@ -241,6 +348,7 @@
     }
 
     .wish-card {
+      position: relative;
       display: flex;
       flex-direction: column;
       background: var(--bg-surface);
@@ -248,13 +356,40 @@
       border-radius: 6px;
       overflow: hidden;
       cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
+      opacity: 0;
+      transform: translateY(22px);
+      transition:
+        opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease,
+        background-color 0.22s ease,
+        box-shadow 0.24s ease;
     }
 
-    .wish-card:hover {
+    .wish-card.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .wish-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(118deg, transparent 25%, rgba(255, 255, 255, 0.07) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .wish-card:hover::after {
+      transform: translateX(130%);
+    }
+
+    .wish-card.is-revealed:hover {
       transform: translateY(-4px);
       background: var(--bg-elevated);
-      border-color: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
     }
 
     .wish-media {
@@ -365,16 +500,19 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.86);
       backdrop-filter: blur(5px);
       z-index: 1200;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
@@ -388,12 +526,15 @@
       position: relative;
       width: 100%;
       max-width: 680px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--bg-surface);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 8px;
-      overflow: hidden;
       box-shadow: 0 28px 72px rgba(0, 0, 0, 0.9);
       transform: scale(0.96);
+      touch-action: pan-y;
       transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -595,8 +736,15 @@
       .active-name {
         display: none;
       }
+      .modal-backdrop {
+        padding: 12px;
+      }
       .modal-content {
-        padding: 16px 20px 24px;
+        padding: 16px 18px 22px;
+      }
+      .switch-btn {
+        padding: 0 12px;
+        font-size: 12.5px;
       }
     }
 
@@ -609,6 +757,12 @@
   </style>
 </head>
 <body>
+  <!-- Subtle Ambient Dark Gradient Background -->
+  <div id="ambientBg" aria-hidden="true">
+    <div class="ambient-orb orb-crimson"></div>
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-violet"></div>
+  </div>
   <!-- Fixed 68px Top Navbar -->
   <header class="navbar" id="navbar">
     <div class="nav-left">
@@ -620,6 +774,7 @@
         <div class="active-avatar" id="activeAvatar"></div>
         <span class="active-name" id="activeName">Squad Wishes</span>
       </div>
+      <button class="nav-sound-btn" id="navSoundBtn" type="button" aria-label="Toggle UI sounds"></button>
       <button class="switch-btn" id="switchProfileBtn" type="button">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M16 3h5v5"></path>
@@ -687,8 +842,12 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="/assets/birthday-config.js"></script>
+  <script src="/assets/sound-engine.js"></script>
+  <script src="/assets/transitions.js"></script>
   <script>
     const CFG = window.BIRTHDAY_CONFIG || {};
+    const SFX = window.SoundFX || { hover() {}, click() {}, gameMilestone() {}, isMuted() { return false; }, bindMuteButton() {} };
+    SFX.bindMuteButton(document.getElementById('navSoundBtn'));
     const friendName = CFG.friendName || 'BESTIE';
     const turningAge = CFG.turningAge || '21';
     const wishes = Array.isArray(CFG.wishes) ? CFG.wishes : [];
@@ -710,7 +869,9 @@
       const profile = active && active.id === 'p3' ? active : p3;
       document.getElementById('activeName').textContent = profile.name || 'Squad Wishes';
       const avatarEl = document.getElementById('activeAvatar');
-      if (profile.avatar) {
+      if (typeof CFG.renderAvatar === 'function') {
+        CFG.renderAvatar(avatarEl, profile, 'wish');
+      } else if (profile.avatar) {
         avatarEl.innerHTML = profile.avatar;
       } else if (typeof CFG.renderAvatarSVG === 'function') {
         avatarEl.innerHTML = CFG.renderAvatarSVG(profile, 'wish');
@@ -719,40 +880,35 @@
 
     function goSwitchProfile(e) {
       if (e) e.preventDefault();
-      document.body.classList.add('page-fade-out');
-      setTimeout(() => {
-        window.location.href = '/?skipIntro=1';
-      }, 250);
+      if (window.NFTransitions && typeof window.NFTransitions.navigate === 'function') {
+        window.NFTransitions.navigate('/?skipIntro=1');
+      } else {
+        document.body.classList.add('page-fade-out');
+        setTimeout(() => {
+          window.location.href = '/?skipIntro=1';
+        }, 250);
+      }
     }
 
-    document.getElementById('switchProfileBtn').addEventListener('click', goSwitchProfile);
-    document.getElementById('custom-logo').addEventListener('click', goSwitchProfile);
+    document.getElementById('switchProfileBtn').addEventListener('mouseenter', () => SFX.hover());
+    document.getElementById('switchProfileBtn').addEventListener('click', (e) => {
+      SFX.click();
+      goSwitchProfile(e);
+    });
+    document.getElementById('custom-logo').addEventListener('click', (e) => {
+      SFX.click();
+      goSwitchProfile(e);
+    });
 
     window.addEventListener('scroll', () => {
       document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 18);
     });
 
-    // Subtle Web Audio chime on heart reaction
-    let audioCtx = null;
+    // Subtle Web Audio chime on heart reaction (respects shared mute state)
     function playHeartChime() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.22);
-      } catch (e) {}
+      if (typeof SFX.gameMilestone === 'function') {
+        SFX.gameMilestone();
+      }
     }
 
     function showToast(msg) {
@@ -791,13 +947,33 @@
     const wishesGrid = document.getElementById('wishesGrid');
     let activeWishIdx = 0;
 
+    let wishesFirstRender = true;
+
     function renderWishes() {
       updateMetaCount();
       wishesGrid.innerHTML = '';
+      const shouldRevealScroll = wishesFirstRender && ('IntersectionObserver' in window);
+      wishesFirstRender = false;
+      const wishObserver = shouldRevealScroll
+        ? new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { rootMargin: '0px 0px -30px 0px', threshold: 0.06 })
+        : null;
+
       wishes.forEach((w, idx) => {
         const isHearted = heartedSet.has(w.id);
         const card = document.createElement('article');
         card.className = 'wish-card';
+        if (wishObserver) {
+          card.style.transitionDelay = `${Math.min(idx, 6) * 60}ms`;
+        } else {
+          card.classList.add('is-revealed');
+        }
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', `Read birthday wish from ${w.from}`);
@@ -832,7 +1008,11 @@
         card.querySelector('.wish-role').textContent = w.role;
         card.querySelector('.wish-preview').textContent = `"${w.message}"`;
 
-        const open = () => openWishModal(idx);
+        const open = () => {
+          SFX.click();
+          openWishModal(idx);
+        };
+        card.addEventListener('mouseenter', () => SFX.hover());
         card.addEventListener('click', open);
         card.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -842,6 +1022,7 @@
         });
 
         wishesGrid.appendChild(card);
+        if (wishObserver) wishObserver.observe(card);
       });
     }
 
@@ -905,18 +1086,42 @@
       renderWishes();
     });
 
-    document.getElementById('modalCloseBtn').addEventListener('click', closeWishModal);
+    document.getElementById('modalCloseBtn').addEventListener('click', () => {
+      SFX.click();
+      closeWishModal();
+    });
     document.getElementById('modalPrevBtn').addEventListener('click', () => {
+      SFX.click();
       activeWishIdx = (activeWishIdx - 1 + wishes.length) % wishes.length;
       syncModalView();
     });
     document.getElementById('modalNextBtn').addEventListener('click', () => {
+      SFX.click();
       activeWishIdx = (activeWishIdx + 1) % wishes.length;
       syncModalView();
     });
     wishModal.addEventListener('click', (e) => {
       if (e.target === wishModal) closeWishModal();
     });
+
+    // Touch swipe-left / swipe-right support inside wish detail modal
+    let wishTouchStartX = 0;
+    let wishTouchStartY = 0;
+    wishModal.addEventListener('touchstart', (e) => {
+      if (!wishModal.classList.contains('open') || e.touches.length !== 1) return;
+      wishTouchStartX = e.touches[0].clientX;
+      wishTouchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    wishModal.addEventListener('touchend', (e) => {
+      if (!wishModal.classList.contains('open') || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - wishTouchStartX;
+      const dy = e.changedTouches[0].clientY - wishTouchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        activeWishIdx = (activeWishIdx + (dx < 0 ? 1 : -1) + wishes.length) % wishes.length;
+        syncModalView();
+      }
+    }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
       if (!wishModal.classList.contains('open')) return;

@@ -6,16 +6,21 @@
 window.BIRTHDAY_CONFIG = {
   friendName: 'BESTIE',
   turningAge: '21',
+  logoSrc: '/assets/logo.png',
   logoText: 'BESTIEFLIX',
+  tributeVideoSrc: '', // Drop a video at /assets/birthday-tribute.mp4 and set '/assets/birthday-tribute.mp4'
   storageKey: 'nf_profiles_v2_bday',
 
+  // Optional per-title video overrides for Home Page catalog items (e.g. { 'cw-1': '/assets/clip1.mp4' })
+  catalogVideos: {},
+
   avatarThemes: [
-    { id: 'red',    bg1: '#b81d24', bg2: '#e50914' },
-    { id: 'blue',   bg1: '#0071eb', bg2: '#00b4d8' },
-    { id: 'gold',   bg1: '#d97706', bg2: '#facc15' },
-    { id: 'purple', bg1: '#6d28d9', bg2: '#a855f7' },
-    { id: 'teal',   bg1: '#0d9488', bg2: '#2dd4bf' },
-    { id: 'slate',  bg1: '#334155', bg2: '#64748b' }
+    { id: 'red',    bg1: '#b81d24', bg2: '#e50914', glow: 'rgba(229, 9, 20, 0.52)' },
+    { id: 'blue',   bg1: '#0071eb', bg2: '#00b4d8', glow: 'rgba(0, 180, 216, 0.48)' },
+    { id: 'gold',   bg1: '#d97706', bg2: '#facc15', glow: 'rgba(250, 204, 21, 0.45)' },
+    { id: 'purple', bg1: '#6d28d9', bg2: '#a855f7', glow: 'rgba(168, 85, 247, 0.50)' },
+    { id: 'teal',   bg1: '#0d9488', bg2: '#2dd4bf', glow: 'rgba(45, 212, 191, 0.46)' },
+    { id: 'slate',  bg1: '#334155', bg2: '#64748b', glow: 'rgba(148, 163, 184, 0.42)' }
   ],
 
   profiles: [
@@ -25,6 +30,7 @@ window.BIRTHDAY_CONFIG = {
       pin: '1234',
       theme: 'red',
       themeId: 'red',
+      avatarImage: '',
       subtitle: 'Main Premiere',
       route: '/home?profile=p1',
       isKids: false
@@ -35,6 +41,7 @@ window.BIRTHDAY_CONFIG = {
       pin: '2580',
       theme: 'blue',
       themeId: 'blue',
+      avatarImage: '',
       subtitle: 'Seasons & Episodes',
       route: '/memories',
       isKids: false
@@ -45,6 +52,7 @@ window.BIRTHDAY_CONFIG = {
       pin: '0000',
       theme: 'gold',
       themeId: 'gold',
+      avatarImage: '',
       subtitle: 'Cast & Crew Notes',
       route: '/wishes',
       isKids: false
@@ -55,6 +63,7 @@ window.BIRTHDAY_CONFIG = {
       pin: '4321',
       theme: 'purple',
       themeId: 'purple',
+      avatarImage: '',
       subtitle: 'Post-Credits Surprise',
       route: '/secret',
       isKids: false
@@ -221,21 +230,51 @@ window.BIRTHDAY_CONFIG = {
     giftCodeOrLink: 'BESTIE-21-VIP-PASS'
   },
 
-  /* Helper: Render Netflix-style bold red wordmark into any #custom-logo slot */
+  /* Helper: Render PNG logo inside #custom-logo with Netflix-red text fallback */
   renderLogo(el) {
     if (!el) return;
     el.innerHTML = '';
-    const span = document.createElement('span');
-    span.textContent = this.logoText || 'BESTIEFLIX';
-    span.style.cssText =
-      "font-family: 'Netflix Sans', 'Helvetica Neue', Arial, sans-serif; " +
-      'font-size: 22px; font-weight: 900; letter-spacing: 0.04em; ' +
-      'color: #e50914; text-transform: uppercase; line-height: 1; ' +
-      'white-space: nowrap; display: inline-block; ' +
-      'text-shadow: 0 2px 10px rgba(229, 9, 20, 0.28);';
-    el.style.width = 'auto';
-    el.style.minWidth = '95px';
-    el.appendChild(span);
+
+    const altText = this.logoText || 'BESTIEFLIX';
+    const renderTextFallback = () => {
+      el.innerHTML = '';
+      el.style.width = 'auto';
+      el.style.height = '30px';
+      el.style.overflow = 'visible';
+      const span = document.createElement('span');
+      span.textContent = altText;
+      span.style.cssText =
+        "font-family: 'Netflix Sans', 'Helvetica Neue', Arial, sans-serif; " +
+        'font-size: 22px; font-weight: 900; letter-spacing: 0.04em; ' +
+        'color: #e50914; text-transform: uppercase; line-height: 1; ' +
+        'white-space: nowrap; display: inline-block; ' +
+        'text-shadow: 0 2px 10px rgba(229, 9, 20, 0.28);';
+      el.appendChild(span);
+    };
+
+    if (!this.logoSrc) {
+      renderTextFallback();
+      return;
+    }
+
+    el.style.width = '118px';
+    el.style.height = '36px';
+    el.style.overflow = 'hidden';
+    el.style.display = 'flex';
+    el.style.alignItems = 'center';
+    el.style.justifyContent = 'center';
+
+    const img = document.createElement('img');
+    img.src = this.logoSrc;
+    img.alt = altText;
+    img.className = 'logo-img';
+    img.style.cssText =
+      'height: 82px; width: auto; max-width: none; object-fit: contain; display: block; flex-shrink: 0;';
+    img.onerror = () => {
+      img.onerror = null;
+      renderTextFallback();
+    };
+    el.appendChild(img);
   },
 
   getTheme(themeId) {
@@ -243,7 +282,7 @@ window.BIRTHDAY_CONFIG = {
   },
 
   renderAvatarSVG(profile, uidSuffix = 'av') {
-    const theme = this.getTheme(profile.themeId || profile.theme);
+    const theme = this.getTheme(profile.themeId || (profile.theme && profile.theme.id) || profile.theme);
     const gradId = `bf_grad_${profile.id || 'p'}_${uidSuffix}`;
     return `
       <svg class="avatar-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -259,5 +298,31 @@ window.BIRTHDAY_CONFIG = {
         <path d="M44 98 C58 124, 102 124, 116 98" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" />
       </svg>
     `;
+  },
+
+  /* Helper: Render circular profile photo with automatic SVG fallback */
+  renderAvatar(container, profile, uidSuffix = 'av') {
+    if (!container || !profile) return;
+    const configMatch = Array.isArray(this.profiles)
+      ? this.profiles.find((p) => p.id === profile.id)
+      : null;
+    const rawSrc = (profile.avatarImage || (configMatch && configMatch.avatarImage) || '').trim();
+
+    const renderFallback = () => {
+      container.innerHTML = this.renderAvatarSVG(profile, uidSuffix);
+    };
+
+    if (!rawSrc) {
+      renderFallback();
+      return;
+    }
+
+    container.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = rawSrc;
+    img.alt = profile.name || 'Profile avatar';
+    img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
+    img.addEventListener('error', renderFallback, { once: true });
+    container.appendChild(img);
   }
 };

@@ -3,13 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0d0f" />
   <title>BESTIEFLIX — Memories</title>
+  <meta name="description" content="Browse favorite moments organized like Netflix Seasons & Episodes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BESTIEFLIX — Memories: Seasons & Episodes" />
+  <meta property="og:description" content="Relive the best episodes and memories together in a custom Netflix-style archive." />
+  <meta property="og:image" content="/src/assets/images/memory_roadtrip_1797237004262.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <style>
     /* ==========================================================================
        1. EXACT NETFLIX DESIGN TOKENS & RESET
        ========================================================================== */
     :root {
-      --bg-main: #141414;
+      --bg-main: #0d0d0f;
       --bg-surface: #181818;
       --bg-elevated: #232323;
       --accent-red: #e50914;
@@ -30,7 +37,7 @@
 
     html, body {
       min-height: 100%;
-      background-color: var(--bg-main);
+      background-color: #0d0d0f;
       color: var(--text-primary);
       font-family: 'Netflix Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -40,18 +47,77 @@
     }
 
     body {
-      animation: pageFadeIn 0.35s ease;
+      opacity: 0;
+      transition: opacity 350ms ease-out;
+    }
+
+    body.page-ready {
+      opacity: 1;
     }
 
     body.page-fade-out {
-      opacity: 0;
+      opacity: 0 !important;
       transition: opacity 250ms ease;
       pointer-events: none;
     }
 
-    @keyframes pageFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    /* Subtle Ambient Dark Gradient Background */
+    #ambientBg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #0d0d0f;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .orb-crimson {
+      width: min(70vw, 800px);
+      height: min(70vw, 800px);
+      top: -20%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(229, 9, 20, 0.12) 0%, rgba(229, 9, 20, 0) 70%);
+      animation: ambientFloatA 22s ease-in-out infinite alternate;
+    }
+
+    .orb-indigo {
+      width: min(68vw, 760px);
+      height: min(68vw, 760px);
+      bottom: -24%;
+      right: -12%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0) 70%);
+      animation: ambientFloatB 25s ease-in-out infinite alternate;
+    }
+
+    .orb-violet {
+      width: min(60vw, 660px);
+      height: min(60vw, 660px);
+      top: 28%;
+      left: 44%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.09) 0%, rgba(124, 58, 237, 0) 70%);
+      animation: ambientFloatC 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientFloatA {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(10vw, 4vh, 0) scale(1.06); }
+    }
+
+    @keyframes ambientFloatB {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-8vw, -6vh, 0) scale(1.05); }
+    }
+
+    @keyframes ambientFloatC {
+      0%   { transform: translate3d(-8%, -4%, 0) scale(0.96); }
+      100% { transform: translate3d(6%, 8%, 0) scale(1.05); }
     }
 
     button {
@@ -106,10 +172,21 @@
     }
 
     .logo-slot {
-      min-width: 95px;
-      height: 30px;
+      width: 118px;
+      height: 36px;
       display: flex;
       align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-slot img {
+      height: 82px;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      display: block;
       flex-shrink: 0;
     }
 
@@ -136,17 +213,20 @@
     }
 
     .active-avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 4px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       overflow: hidden;
       flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
     }
 
-    .active-avatar svg {
+    .active-avatar svg,
+    .active-avatar img {
       width: 100%;
       height: 100%;
       display: block;
+      object-fit: cover;
     }
 
     .active-avatar .kids-pill {
@@ -158,6 +238,31 @@
       color: #e5e5e5;
       font-weight: 500;
       white-space: nowrap;
+    }
+
+    .nav-sound-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #d4d4dc;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .nav-sound-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.36);
+      transform: scale(1.06);
+    }
+
+    .nav-sound-btn.is-muted {
+      color: #8c8c96;
+      border-color: rgba(229, 9, 20, 0.35);
     }
 
     .switch-btn {
@@ -186,6 +291,8 @@
        3. PAGE HEADER & SEASON CONTROLS
        ========================================================================== */
     .page-shell {
+      position: relative;
+      z-index: 10;
       max-width: 1240px;
       margin: 0 auto;
       padding: 104px var(--side-padding) 80px;
@@ -277,6 +384,8 @@
     }
 
     .play-all-btn {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -288,11 +397,26 @@
       font-weight: 700;
       border-radius: 4px;
       white-space: nowrap;
-      transition: background-color 0.18s ease, transform 0.15s ease;
+      transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .play-all-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .play-all-btn:hover::after {
+      transform: translateX(130%);
     }
 
     .play-all-btn:hover {
       background: var(--accent-red-hover);
+      box-shadow: 0 8px 22px rgba(229, 9, 20, 0.35);
     }
 
     .play-all-btn:active {
@@ -309,6 +433,8 @@
     }
 
     .episode-card {
+      position: relative;
+      overflow: hidden;
       display: grid;
       grid-template-columns: 56px 260px 1fr;
       align-items: center;
@@ -318,13 +444,40 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 6px;
       cursor: pointer;
-      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0;
+      transform: translateY(22px);
+      transition:
+        opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.22s ease;
     }
 
-    .episode-card:hover {
+    .episode-card.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .episode-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(118deg, transparent 25%, rgba(255, 255, 255, 0.05) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .episode-card:hover::before {
+      transform: translateX(120%);
+    }
+
+    .episode-card.is-revealed:hover {
       background: var(--bg-elevated);
-      border-color: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.2);
       transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     .ep-number {
@@ -448,10 +601,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
@@ -465,12 +621,15 @@
       position: relative;
       width: 100%;
       max-width: 960px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--bg-surface);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
-      overflow: hidden;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
       transform: scale(0.96);
+      touch-action: pan-y;
       transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -620,8 +779,15 @@
       .active-name {
         display: none;
       }
+      .lightbox-backdrop {
+        padding: 12px;
+      }
       .lightbox-body {
-        padding: 16px 20px 22px;
+        padding: 16px 18px 20px;
+      }
+      .lb-nav-btn {
+        padding: 0 12px;
+        font-size: 13px;
       }
       .switch-btn {
         padding: 0 12px;
@@ -638,6 +804,12 @@
   </style>
 </head>
 <body>
+  <!-- Subtle Ambient Dark Gradient Background -->
+  <div id="ambientBg" aria-hidden="true">
+    <div class="ambient-orb orb-crimson"></div>
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-violet"></div>
+  </div>
   <!-- Fixed 68px Top Navbar -->
   <header class="navbar" id="navbar">
     <div class="nav-left">
@@ -649,6 +821,7 @@
         <div class="active-avatar" id="activeAvatar"></div>
         <span class="active-name" id="activeName">Memories</span>
       </div>
+      <button class="nav-sound-btn" id="navSoundBtn" type="button" aria-label="Toggle UI sounds"></button>
       <button class="switch-btn" id="switchProfileBtn" type="button">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M16 3h5v5"></path>
@@ -717,8 +890,12 @@
   </div>
 
   <script src="/assets/birthday-config.js"></script>
+  <script src="/assets/sound-engine.js"></script>
+  <script src="/assets/transitions.js"></script>
   <script>
     const CFG = window.BIRTHDAY_CONFIG || {};
+    const SFX = window.SoundFX || { hover() {}, click() {}, bindMuteButton() {} };
+    SFX.bindMuteButton(document.getElementById('navSoundBtn'));
     const friendName = CFG.friendName || 'BESTIE';
     const turningAge = CFG.turningAge || '21';
     const allMemories = Array.isArray(CFG.memories) ? CFG.memories : [];
@@ -740,7 +917,9 @@
       const profile = active && active.id === 'p2' ? active : p2;
       document.getElementById('activeName').textContent = profile.name || 'Memories';
       const avatarEl = document.getElementById('activeAvatar');
-      if (profile.avatar) {
+      if (typeof CFG.renderAvatar === 'function') {
+        CFG.renderAvatar(avatarEl, profile, 'mem');
+      } else if (profile.avatar) {
         avatarEl.innerHTML = profile.avatar;
       } else if (typeof CFG.renderAvatarSVG === 'function') {
         avatarEl.innerHTML = CFG.renderAvatarSVG(profile, 'mem');
@@ -750,14 +929,25 @@
     // Smooth Switch Profile navigation
     function goSwitchProfile(e) {
       if (e) e.preventDefault();
-      document.body.classList.add('page-fade-out');
-      setTimeout(() => {
-        window.location.href = '/?skipIntro=1';
-      }, 250);
+      if (window.NFTransitions && typeof window.NFTransitions.navigate === 'function') {
+        window.NFTransitions.navigate('/?skipIntro=1');
+      } else {
+        document.body.classList.add('page-fade-out');
+        setTimeout(() => {
+          window.location.href = '/?skipIntro=1';
+        }, 250);
+      }
     }
 
-    document.getElementById('switchProfileBtn').addEventListener('click', goSwitchProfile);
-    document.getElementById('custom-logo').addEventListener('click', goSwitchProfile);
+    document.getElementById('switchProfileBtn').addEventListener('mouseenter', () => SFX.hover());
+    document.getElementById('switchProfileBtn').addEventListener('click', (e) => {
+      SFX.click();
+      goSwitchProfile(e);
+    });
+    document.getElementById('custom-logo').addEventListener('click', (e) => {
+      SFX.click();
+      goSwitchProfile(e);
+    });
 
     // Navbar scroll styling
     window.addEventListener('scroll', () => {
@@ -796,7 +986,9 @@
         btn.setAttribute('role', 'tab');
         btn.setAttribute('aria-selected', selectedSeason === t.id ? 'true' : 'false');
         btn.textContent = t.label;
+        btn.addEventListener('mouseenter', () => SFX.hover());
         btn.addEventListener('click', () => {
+          SFX.click();
           selectedSeason = t.id;
           renderSeasonTabs();
           renderEpisodes();
@@ -811,10 +1003,22 @@
         : allMemories.filter((m) => String(m.season || 1) === selectedSeason);
 
       episodesListEl.innerHTML = '';
+      const epObserver = ('IntersectionObserver' in window)
+        ? new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { rootMargin: '0px 0px -30px 0px', threshold: 0.05 })
+        : null;
+
       visibleMemories.forEach((mem, index) => {
         const epNum = String(mem.episode || index + 1).padStart(2, '0');
         const card = document.createElement('article');
         card.className = 'episode-card';
+        card.style.transitionDelay = `${Math.min(index, 6) * 55}ms`;
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
         card.setAttribute('aria-label', `Open Episode ${epNum}: ${mem.title}`);
@@ -856,7 +1060,11 @@
         }
         card.querySelector('.ep-caption').textContent = mem.caption || '';
 
-        const open = () => openLightbox(index);
+        const open = () => {
+          SFX.click();
+          openLightbox(index);
+        };
+        card.addEventListener('mouseenter', () => SFX.hover());
         card.addEventListener('click', open);
         card.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -866,6 +1074,11 @@
         });
 
         episodesListEl.appendChild(card);
+        if (epObserver) {
+          epObserver.observe(card);
+        } else {
+          card.classList.add('is-revealed');
+        }
       });
     }
 
@@ -915,13 +1128,44 @@
       updateLightbox();
     }
 
-    document.getElementById('playHighlightsBtn').addEventListener('click', () => openLightbox(0));
-    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
-    document.getElementById('lbPrevBtn').addEventListener('click', () => stepLightbox(-1));
-    document.getElementById('lbNextBtn').addEventListener('click', () => stepLightbox(1));
+    document.getElementById('playHighlightsBtn').addEventListener('mouseenter', () => SFX.hover());
+    document.getElementById('playHighlightsBtn').addEventListener('click', () => {
+      SFX.click();
+      openLightbox(0);
+    });
+    document.getElementById('lightboxClose').addEventListener('click', () => {
+      SFX.click();
+      closeLightbox();
+    });
+    document.getElementById('lbPrevBtn').addEventListener('click', () => {
+      SFX.click();
+      stepLightbox(-1);
+    });
+    document.getElementById('lbNextBtn').addEventListener('click', () => {
+      SFX.click();
+      stepLightbox(1);
+    });
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox) closeLightbox();
     });
+
+    // Touch swipe-left / swipe-right support inside the lightbox modal
+    let lbTouchStartX = 0;
+    let lbTouchStartY = 0;
+    lightbox.addEventListener('touchstart', (e) => {
+      if (!lightbox.classList.contains('open') || e.touches.length !== 1) return;
+      lbTouchStartX = e.touches[0].clientX;
+      lbTouchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    lightbox.addEventListener('touchend', (e) => {
+      if (!lightbox.classList.contains('open') || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - lbTouchStartX;
+      const dy = e.changedTouches[0].clientY - lbTouchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        stepLightbox(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
       if (!lightbox.classList.contains('open')) return;

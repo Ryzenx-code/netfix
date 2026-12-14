@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Home</title>
+  <meta name="theme-color" content="#0d0d0f" />
+  <title>BESTIEFLIX — Birthday Premiere</title>
+  <meta name="description" content="A Netflix-style birthday experience featuring a personal birthday premiere, memories, squad wishes, and a secret surprise vault." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BESTIEFLIX — Birthday Premiere" />
+  <meta property="og:description" content="Press play for the birthday premiere, explore memories, read wishes from the squad, and unlock the secret vault." />
+  <meta property="og:image" content="/src/assets/images/birthday_hero_backdrop_1797237002448.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -12,7 +19,7 @@
        1. DESIGN TOKENS & BASE RESET
        ========================================================================== */
     :root {
-      --bg-main: #141414;
+      --bg-main: #0d0d0f;
       --bg-surface: #181818;
       --bg-elevated: #232323;
       --accent-red: #e50914;
@@ -35,29 +42,88 @@
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--bg-main);
+      background-color: #0d0d0f;
     }
 
     body {
       font-family: 'Netflix Sans', 'Helvetica Neue', 'Inter', 'Roboto', Arial, sans-serif;
-      background-color: var(--bg-main);
+      background-color: #0d0d0f;
       color: var(--text-primary);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       line-height: 1.4;
-      animation: pageFadeIn 0.35s ease;
+      opacity: 0;
+      transition: opacity 350ms ease-out;
     }
 
-    @keyframes pageFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    body.page-ready {
+      opacity: 1;
     }
 
     body.page-fade-out {
-      opacity: 0;
+      opacity: 0 !important;
       transition: opacity 250ms ease;
       pointer-events: none;
+    }
+
+    /* Subtle Ambient Dark Gradient Background */
+    #ambientBg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #0d0d0f;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .orb-crimson {
+      width: min(70vw, 800px);
+      height: min(70vw, 800px);
+      top: -18%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(229, 9, 20, 0.11) 0%, rgba(229, 9, 20, 0) 70%);
+      animation: ambientFloatA 22s ease-in-out infinite alternate;
+    }
+
+    .orb-indigo {
+      width: min(66vw, 760px);
+      height: min(66vw, 760px);
+      bottom: -22%;
+      right: -12%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.09) 0%, rgba(37, 99, 235, 0) 70%);
+      animation: ambientFloatB 26s ease-in-out infinite alternate;
+    }
+
+    .orb-violet {
+      width: min(58vw, 660px);
+      height: min(58vw, 660px);
+      top: 32%;
+      left: 44%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.08) 0%, rgba(124, 58, 237, 0) 70%);
+      animation: ambientFloatC 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientFloatA {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(10vw, 4vh, 0) scale(1.06); }
+    }
+
+    @keyframes ambientFloatB {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-8vw, -6vh, 0) scale(1.05); }
+    }
+
+    @keyframes ambientFloatC {
+      0%   { transform: translate3d(-8%, -4%, 0) scale(0.96); }
+      100% { transform: translate3d(6%, 8%, 0) scale(1.05); }
     }
 
     button {
@@ -121,15 +187,25 @@
       gap: 28px;
     }
 
-    /* Dedicated Empty Logo Slot for User Customization */
+    /* Zoomed Logo Slot for Custom PNG Wordmark */
     .logo-slot {
-      width: 95px;
-      height: 30px;
+      width: 118px;
+      height: 36px;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: center;
+      overflow: hidden;
       flex-shrink: 0;
       cursor: pointer;
+    }
+
+    .logo-slot img {
+      height: 82px;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
     }
 
     .nav-links {
@@ -204,7 +280,32 @@
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
+    }
+
+    .nav-sound-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #d4d4dc;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .nav-sound-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.36);
+      transform: scale(1.06);
+    }
+
+    .nav-sound-btn.is-muted {
+      color: #8c8c96;
+      border-color: rgba(229, 9, 20, 0.35);
     }
 
     /* Expandable Search Bar */
@@ -369,9 +470,9 @@
     }
 
     .profile-avatar {
-      width: 32px;
-      height: 32px;
-      border-radius: 4px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       background: linear-gradient(135deg, #0071eb 0%, #00c6ff 100%);
       display: flex;
       align-items: center;
@@ -379,13 +480,17 @@
       overflow: hidden;
       position: relative;
       flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
     }
 
     .profile-avatar svg,
-    .profile-mini svg {
+    .profile-avatar img,
+    .profile-mini svg,
+    .profile-mini img {
       width: 100%;
       height: 100%;
       display: block;
+      object-fit: cover;
     }
 
     .profile-avatar .kids-pill,
@@ -448,7 +553,9 @@
     .profile-mini {
       width: 28px;
       height: 28px;
-      border-radius: 4px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -478,6 +585,7 @@
        ========================================================================== */
     .hero {
       position: relative;
+      z-index: 10;
       width: 100%;
       height: 85vh;
       min-height: 540px;
@@ -485,7 +593,7 @@
       display: flex;
       align-items: center;
       overflow: hidden;
-      background-color: #000;
+      background-color: #0d0d0f;
     }
 
     .hero-bg {
@@ -511,8 +619,8 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 32%;
-      background: linear-gradient(180deg, rgba(20, 20, 20, 0) 0%, rgba(20, 20, 20, 0.65) 55%, #141414 100%);
+      height: 34%;
+      background: linear-gradient(180deg, rgba(13, 13, 15, 0) 0%, rgba(13, 13, 15, 0.72) 58%, #0d0d0f 100%);
       pointer-events: none;
     }
 
@@ -588,6 +696,8 @@
     }
 
     .btn-play {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -598,14 +708,34 @@
       font-weight: 700;
       padding: 10px 26px;
       border-radius: 4px;
-      transition: background-color 0.2s ease, transform 0.15s ease;
+      transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.22s ease;
+    }
+
+    .btn-play::after,
+    .btn-info::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.34) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .btn-play:hover::after,
+    .btn-info:hover::after {
+      transform: translateX(130%);
     }
 
     .btn-play:hover {
-      background-color: rgba(255, 255, 255, 0.78);
+      background-color: rgba(255, 255, 255, 0.88);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.2);
     }
 
     .btn-info {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -616,11 +746,13 @@
       font-weight: 600;
       padding: 10px 26px;
       border-radius: 4px;
-      transition: background-color 0.2s ease;
+      transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.22s ease;
     }
 
     .btn-info:hover {
-      background-color: rgba(109, 109, 110, 0.45);
+      background-color: rgba(109, 109, 110, 0.52);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
     }
 
     /* Right-side Hero Controls */
@@ -690,6 +822,27 @@
       position: relative;
       margin-bottom: 38px;
       padding: 0;
+    }
+
+    .row-section.reveal-row {
+      opacity: 0;
+      transform: translateY(22px);
+      transition:
+        opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .row-section.reveal-row.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .row-section.reveal-row {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
     }
 
     .row-section.hidden {
@@ -851,6 +1004,20 @@
       overflow: hidden;
       border-radius: 4px;
       background: #222;
+    }
+
+    .card-thumb-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(118deg, transparent 25%, rgba(255, 255, 255, 0.16) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .card:hover .card-thumb-wrap::after {
+      transform: translateX(130%);
     }
 
     .card:hover .card-thumb-wrap {
@@ -1072,13 +1239,15 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.76);
-      backdrop-filter: blur(3px);
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
       z-index: 1200;
       display: none;
       align-items: flex-start;
       justify-content: center;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       padding: 36px 16px;
     }
 
@@ -1274,7 +1443,7 @@
     }
 
     /* ==========================================================================
-       8. FULL-SCREEN MOCK VIDEO PLAYER OVERLAY
+       8. FULL-SCREEN VIDEO PLAYER OVERLAY (REAL HTML5 VIDEO + MOCK FALLBACK)
        ========================================================================== */
     .player-overlay {
       position: fixed;
@@ -1284,10 +1453,31 @@
       display: none;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
     }
 
     .player-overlay.open {
       display: flex;
+    }
+
+    .player-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      display: none;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    .player-overlay.real-video-mode .player-video {
+      display: block;
+    }
+
+    .player-overlay.real-video-mode .player-backdrop-img {
+      display: none;
     }
 
     .player-backdrop-img {
@@ -1298,6 +1488,7 @@
       object-fit: cover;
       opacity: 0.45;
       filter: blur(2px);
+      z-index: 1;
     }
 
     .player-top-bar {
@@ -1306,8 +1497,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 24px 32px;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+      gap: 12px;
+      padding: 22px 32px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 0.3s ease;
     }
 
     .player-back {
@@ -1316,6 +1509,13 @@
       gap: 12px;
       font-size: 18px;
       font-weight: 600;
+      min-width: 0;
+    }
+
+    .player-back span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .player-center-indicator {
@@ -1323,6 +1523,19 @@
       z-index: 5;
       align-self: center;
       text-align: center;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .player-overlay.real-video-mode.is-playing .player-center-indicator {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    .player-overlay.real-video-mode.controls-idle .player-top-bar,
+    .player-overlay.real-video-mode.controls-idle .player-bottom-controls {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .player-big-btn {
@@ -1354,7 +1567,8 @@
       position: relative;
       z-index: 5;
       padding: 20px 32px 28px;
-      background: linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 0.3s ease;
     }
 
     .scrubber-row {
@@ -1375,31 +1589,69 @@
       font-size: 13px;
       color: #d2d2d2;
       font-variant-numeric: tabular-nums;
+      min-width: 40px;
     }
 
     .player-controls-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
     .player-controls-left,
     .player-controls-right {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .player-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #ffffff;
+      transition: background-color 0.16s ease, transform 0.14s ease;
+      flex-shrink: 0;
+    }
+
+    .player-ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: scale(1.06);
+    }
+
+    .player-volume-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-volume-range {
+      width: 76px;
+      accent-color: var(--accent-red);
+      height: 4px;
+      cursor: pointer;
     }
 
     .player-title-mini {
       font-size: 15px;
       font-weight: 600;
       color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* ==========================================================================
        9. AUTHENTIC NETFLIX FOOTER
        ========================================================================== */
     .footer {
+      position: relative;
+      z-index: 10;
       max-width: 980px;
       margin: 40px auto 0;
       padding: 20px var(--side-padding) 48px;
@@ -1543,6 +1795,37 @@
       }
     }
 
+    @media (max-width: 600px) {
+      .modal-backdrop {
+        padding: 12px 10px 28px;
+      }
+      .modal-close {
+        width: 40px;
+        height: 40px;
+        top: 12px;
+        right: 12px;
+        background: rgba(18, 18, 20, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+      }
+      .player-top-bar {
+        padding: 16px 16px;
+      }
+      .player-bottom-controls {
+        padding: 14px 16px 20px;
+      }
+      .player-back {
+        font-size: 15px;
+        gap: 8px;
+      }
+      .player-controls-left,
+      .player-controls-right {
+        gap: 10px;
+      }
+      .player-title-mini {
+        font-size: 13px;
+      }
+    }
+
     @media (max-width: 480px) {
       .hero-right-controls {
         bottom: 14%;
@@ -1557,10 +1840,28 @@
       .profile-active-name {
         display: none;
       }
+      .player-volume-range {
+        display: none;
+      }
+      .player-title-mini {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-orb {
+        animation: none !important;
+      }
     }
   </style>
 </head>
 <body>
+  <!-- Subtle Ambient Gradient Background -->
+  <div id="ambientBg" aria-hidden="true">
+    <div class="ambient-orb orb-crimson"></div>
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-violet"></div>
+  </div>
   <!-- ======================================================================
        FIXED TOP NAVIGATION BAR
        ====================================================================== -->
@@ -1607,6 +1908,9 @@
       </div>
 
       <a href="#" class="kids-link" id="kidsLink">Kids</a>
+
+      <!-- Shared UI Sound Toggle -->
+      <button class="nav-sound-btn" id="navSoundBtn" type="button" aria-label="Toggle UI sounds"></button>
 
       <!-- Notification Bell -->
       <div class="notif-wrapper">
@@ -1833,20 +2137,21 @@
   </div>
 
   <!-- ======================================================================
-       FULL-SCREEN MOCK VIDEO PLAYER OVERLAY
+       FULL-SCREEN VIDEO PLAYER OVERLAY (REAL HTML5 VIDEO + MOCK FALLBACK)
        ====================================================================== -->
   <div class="player-overlay" id="playerOverlay" aria-hidden="true">
+    <video class="player-video" id="playerVideo" playsinline preload="metadata"></video>
     <img class="player-backdrop-img" id="playerBgImg" src="" alt="" />
 
     <div class="player-top-bar">
-      <button class="player-back" id="playerCloseBtn">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <button class="player-back" id="playerCloseBtn" type="button">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
         <span id="playerHeaderTitle">Back to Browse</span>
       </button>
-      <button class="modal-close" style="position: static;" id="playerCloseX" aria-label="Close player">
+      <button class="modal-close" style="position: static;" id="playerCloseX" type="button" aria-label="Close player">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1855,7 +2160,7 @@
     </div>
 
     <div class="player-center-indicator">
-      <button class="player-big-btn" id="playerBigToggle" aria-label="Play or Pause">
+      <button class="player-big-btn" id="playerBigToggle" type="button" aria-label="Play or Pause">
         <svg id="playerBigIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
           <rect x="6" y="4" width="4" height="16"></rect>
           <rect x="14" y="4" width="4" height="16"></rect>
@@ -1866,29 +2171,40 @@
 
     <div class="player-bottom-controls">
       <div class="scrubber-row">
-        <span class="player-time" id="playerCurrentTime">00:14</span>
-        <input type="range" class="scrubber-range" id="playerScrubber" min="0" max="100" value="12" />
+        <span class="player-time" id="playerCurrentTime">00:00</span>
+        <input type="range" class="scrubber-range" id="playerScrubber" min="0" max="1000" value="0" aria-label="Seek video" />
         <span class="player-time" id="playerTotalTime">48:20</span>
       </div>
       <div class="player-controls-row">
         <div class="player-controls-left">
-          <button id="playerPlayPauseBtn" aria-label="Play or Pause">
-            <svg id="playerSmallIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <button class="player-ctrl-btn" id="playerPlayPauseBtn" type="button" aria-label="Play or Pause">
+            <svg id="playerSmallIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
               <rect x="6" y="4" width="4" height="16"></rect>
               <rect x="14" y="4" width="4" height="16"></rect>
             </svg>
           </button>
-          <button id="playerVolBtn" aria-label="Toggle Volume">
-            <svg id="playerVolIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            </svg>
-          </button>
+          <div class="player-volume-wrap">
+            <button class="player-ctrl-btn" id="playerVolBtn" type="button" aria-label="Toggle Volume">
+              <svg id="playerVolIcon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </button>
+            <input type="range" class="player-volume-range" id="playerVolumeRange" min="0" max="100" value="100" aria-label="Volume" />
+          </div>
           <span class="player-title-mini" id="playerFooterTitle"></span>
         </div>
         <div class="player-controls-right">
           <span class="meta-hd" style="font-size: 11px; padding: 2px 6px;">HD 1080p</span>
+          <button class="player-ctrl-btn" id="playerFullscreenBtn" type="button" aria-label="Toggle Fullscreen" title="Fullscreen">
+            <svg id="playerFsIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -1898,11 +2214,15 @@
   <div class="toast" id="toast"></div>
 
   <script src="/assets/birthday-config.js"></script>
+  <script src="/assets/sound-engine.js"></script>
+  <script src="/assets/transitions.js"></script>
   <script>
     /* ==========================================================================
-       0. BIRTHDAY EDITION BRANDING & HERO HYDRATION
+       0. BIRTHDAY EDITION BRANDING, SOUND ENGINE & HERO HYDRATION
        ========================================================================== */
     const BDAY = window.BIRTHDAY_CONFIG || {};
+    const SFX = window.SoundFX || { hover() {}, click() {}, bindMuteButton() {} };
+    SFX.bindMuteButton(document.getElementById('navSoundBtn'));
     const BDAY_FRIEND = BDAY.friendName || 'BESTIE';
     const BDAY_AGE = BDAY.turningAge || '21';
     const BDAY_HERO = BDAY.hero || {};
@@ -1956,7 +2276,8 @@
         mood: BDAY_HERO.mood || 'Iconic, Warm, Unforgettable',
         synopsis: BDAY_HERO.birthdayLetter || BDAY_HERO.synopsis || `Celebrating Season ${BDAY_AGE} of ${BDAY_FRIEND}!`,
         img: BDAY_HERO.backdrop || '/src/assets/images/birthday_hero_backdrop_1797237002448.jpg',
-        poster: BDAY_HERO.backdrop || '/src/assets/images/birthday_hero_backdrop_1797237002448.jpg'
+        poster: BDAY_HERO.backdrop || '/src/assets/images/birthday_hero_backdrop_1797237002448.jpg',
+        videoSrc: (BDAY.tributeVideoSrc || BDAY_HERO.videoSrc || '').trim()
       },
       'cw-1': {
         id: 'cw-1',
@@ -2317,6 +2638,15 @@
     /* ==========================================================================
        2. APPLICATION STATE
        ========================================================================== */
+    // Attach optional videoSrc from birthday-config.js catalogVideos map
+    if (BDAY.catalogVideos && typeof BDAY.catalogVideos === 'object') {
+      Object.keys(CATALOG).forEach((key) => {
+        if (!CATALOG[key].videoSrc && typeof BDAY.catalogVideos[key] === 'string') {
+          CATALOG[key].videoSrc = BDAY.catalogVideos[key].trim();
+        }
+      });
+    }
+
     const state = {
       myList: new Set(['hero-1', 'cw-5']),
       liked: new Set(['cw-1']),
@@ -2327,7 +2657,10 @@
       playerPlaying: false,
       playerTimer: null,
       playerSeconds: 14,
-      playerMuted: false
+      playerMuted: false,
+      playerVolume: 1,
+      playerRealMode: false,
+      playerIdleTimer: null
     };
 
     /* ==========================================================================
@@ -2399,10 +2732,12 @@
         </div>
       `;
 
+      card.addEventListener('mouseenter', () => SFX.hover());
       card.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
         if (btn) {
           e.stopPropagation();
+          SFX.click();
           const action = btn.dataset.action;
           if (action === 'play') openPlayer(item.id);
           if (action === 'list') toggleMyList(item.id);
@@ -2410,6 +2745,7 @@
           if (action === 'info') openModal(item.id);
           return;
         }
+        SFX.click();
         openModal(item.id);
       });
 
@@ -2439,7 +2775,11 @@
         </div>
       `;
 
-      card.addEventListener('click', () => openModal(item.id));
+      card.addEventListener('mouseenter', () => SFX.hover());
+      card.addEventListener('click', () => {
+        SFX.click();
+        openModal(item.id);
+      });
       return card;
     }
 
@@ -2472,6 +2812,18 @@
 
       let totalRendered = 0;
 
+      let rowIndex = 0;
+      const rowRevealObserver = ('IntersectionObserver' in window)
+        ? new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { rootMargin: '0px 0px -40px 0px', threshold: 0.06 })
+        : null;
+
       ROWS_CONFIG.forEach((row) => {
         const itemIds = row.isMyList ? Array.from(state.myList) : row.items;
         const filteredItems = itemIds
@@ -2484,7 +2836,9 @@
         totalRendered += filteredItems.length;
 
         const section = document.createElement('section');
-        section.className = 'row-section';
+        section.className = 'row-section reveal-row';
+        section.style.transitionDelay = `${Math.min(rowIndex, 4) * 70}ms`;
+        rowIndex += 1;
         section.id = row.id;
 
         section.innerHTML = `
@@ -2523,9 +2877,11 @@
         const scrollAmount = () => Math.max(track.clientWidth * 0.78, 320);
 
         leftBtn.addEventListener('click', () => {
+          SFX.click();
           track.scrollBy({ left: -scrollAmount(), behavior: 'smooth' });
         });
         rightBtn.addEventListener('click', () => {
+          SFX.click();
           track.scrollBy({ left: scrollAmount(), behavior: 'smooth' });
         });
 
@@ -2538,6 +2894,12 @@
         });
 
         main.appendChild(section);
+
+        if (isSearching || !rowRevealObserver) {
+          section.classList.add('is-revealed');
+        } else {
+          rowRevealObserver.observe(section);
+        }
       });
 
       if (totalRendered === 0) {
@@ -2675,16 +3037,55 @@
     });
 
     /* ==========================================================================
-       7. FULL-SCREEN MOCK VIDEO PLAYER
+       7. FULL-SCREEN VIDEO PLAYER (REAL HTML5 VIDEO + CINEMATIC MOCK FALLBACK)
        ========================================================================== */
     const playerOverlay = document.getElementById('playerOverlay');
+    const playerVideo = document.getElementById('playerVideo');
     const scrubber = document.getElementById('playerScrubber');
     const currentTimeEl = document.getElementById('playerCurrentTime');
+    const totalTimeEl = document.getElementById('playerTotalTime');
+    const volumeRange = document.getElementById('playerVolumeRange');
+    const playerFsIcon = document.getElementById('playerFsIcon');
+    const MOCK_DURATION_SEC = 2900;
 
     function formatTime(sec) {
-      const m = Math.floor(sec / 60);
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const hrs = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
       const s = Math.floor(sec % 60);
+      if (hrs > 0) {
+        return `${hrs}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateVolumeUI() {
+      const effectivelyMuted = state.playerMuted || state.playerVolume === 0;
+      document.getElementById('playerVolIcon').innerHTML = effectivelyMuted
+        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
+        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
+      volumeRange.value = effectivelyMuted ? 0 : Math.round(state.playerVolume * 100);
+      playerVideo.muted = effectivelyMuted;
+      playerVideo.volume = state.playerVolume;
+    }
+
+    function updateFullscreenUI() {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      playerFsIcon.innerHTML = isFs
+        ? `<polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line>`
+        : `<polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>`;
+    }
+
+    function bumpPlayerControls() {
+      playerOverlay.classList.remove('controls-idle');
+      clearTimeout(state.playerIdleTimer);
+      if (state.playerRealMode && state.playerPlaying) {
+        state.playerIdleTimer = setTimeout(() => {
+          if (state.playerRealMode && state.playerPlaying) {
+            playerOverlay.classList.add('controls-idle');
+          }
+        }, 2600);
+      }
     }
 
     function updatePlayerIcons() {
@@ -2692,43 +3093,169 @@
       const playSvg = `<path d="M6 4l15 8-15 8V4z"></path>`;
       document.getElementById('playerBigIcon').innerHTML = state.playerPlaying ? pauseSvg : playSvg;
       document.getElementById('playerSmallIcon').innerHTML = state.playerPlaying ? pauseSvg : playSvg;
-      document.getElementById('playerStatusText').textContent = state.playerPlaying ? 'Playing Preview' : 'Paused';
+      document.getElementById('playerStatusText').textContent = state.playerPlaying
+        ? (state.playerRealMode ? 'Playing' : 'Playing Preview')
+        : 'Paused';
+      playerOverlay.classList.toggle('is-playing', state.playerPlaying);
+      bumpPlayerControls();
+    }
+
+    function startMockMode(item) {
+      state.playerRealMode = false;
+      playerOverlay.classList.remove('real-video-mode', 'controls-idle');
+      playerVideo.pause();
+      playerVideo.removeAttribute('src');
+      playerVideo.load();
+
+      state.playerSeconds = 14;
+      currentTimeEl.textContent = formatTime(state.playerSeconds);
+      totalTimeEl.textContent = formatTime(MOCK_DURATION_SEC);
+      scrubber.value = Math.round((state.playerSeconds / MOCK_DURATION_SEC) * 1000);
+      state.playerPlaying = false;
+      togglePlayerPlayback();
     }
 
     function togglePlayerPlayback() {
+      if (state.playerRealMode) {
+        if (playerVideo.paused || playerVideo.ended) {
+          const playPromise = playerVideo.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              state.playerMuted = true;
+              updateVolumeUI();
+              playerVideo.play().catch(() => {});
+            });
+          }
+        } else {
+          playerVideo.pause();
+        }
+        return;
+      }
+
       state.playerPlaying = !state.playerPlaying;
       updatePlayerIcons();
       clearInterval(state.playerTimer);
       if (state.playerPlaying) {
         state.playerTimer = setInterval(() => {
-          state.playerSeconds = (state.playerSeconds + 1) % 2900;
+          state.playerSeconds = (state.playerSeconds + 1) % MOCK_DURATION_SEC;
           currentTimeEl.textContent = formatTime(state.playerSeconds);
-          scrubber.value = Math.min(100, Math.round((state.playerSeconds / 2900) * 100));
+          scrubber.value = Math.min(1000, Math.round((state.playerSeconds / MOCK_DURATION_SEC) * 1000));
         }, 1000);
       }
     }
+
+    // Real HTML5 video event bindings
+    playerVideo.addEventListener('loadedmetadata', () => {
+      if (!state.playerRealMode) return;
+      totalTimeEl.textContent = formatTime(playerVideo.duration || 0);
+    });
+
+    playerVideo.addEventListener('timeupdate', () => {
+      if (!state.playerRealMode) return;
+      const cur = playerVideo.currentTime || 0;
+      const dur = playerVideo.duration || 0;
+      currentTimeEl.textContent = formatTime(cur);
+      if (dur > 0) {
+        scrubber.value = Math.min(1000, Math.round((cur / dur) * 1000));
+      }
+    });
+
+    playerVideo.addEventListener('play', () => {
+      if (!state.playerRealMode) return;
+      state.playerPlaying = true;
+      updatePlayerIcons();
+    });
+
+    playerVideo.addEventListener('pause', () => {
+      if (!state.playerRealMode) return;
+      state.playerPlaying = false;
+      updatePlayerIcons();
+    });
+
+    playerVideo.addEventListener('ended', () => {
+      if (!state.playerRealMode) return;
+      state.playerPlaying = false;
+      updatePlayerIcons();
+    });
+
+    playerVideo.addEventListener('error', () => {
+      if (!state.playerRealMode || !playerOverlay.classList.contains('open')) return;
+      // Gracefully fall back to the cinematic mock player if the local video file isn't present yet
+      startMockMode();
+    });
+
+    playerVideo.addEventListener('click', () => {
+      if (state.playerRealMode) togglePlayerPlayback();
+    });
+
+    playerOverlay.addEventListener('mousemove', bumpPlayerControls);
+    playerOverlay.addEventListener('touchstart', bumpPlayerControls, { passive: true });
 
     function openPlayer(id) {
       const item = CATALOG[id] || CATALOG['hero-1'];
       document.getElementById('playerBgImg').src = item.img;
       document.getElementById('playerHeaderTitle').textContent = item.title;
       document.getElementById('playerFooterTitle').textContent = `${item.title} • ${item.duration}`;
-      state.playerSeconds = 14;
-      currentTimeEl.textContent = formatTime(state.playerSeconds);
-      scrubber.value = 5;
+
+      clearInterval(state.playerTimer);
+      clearTimeout(state.playerIdleTimer);
 
       playerOverlay.classList.add('open');
       playerOverlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
 
-      state.playerPlaying = false;
-      togglePlayerPlayback();
+      const videoUrl = (item.videoSrc || (id === 'hero-1' ? (BDAY.tributeVideoSrc || '') : '')).trim();
+      updateVolumeUI();
+      updateFullscreenUI();
+
+      if (videoUrl) {
+        state.playerRealMode = true;
+        playerOverlay.classList.add('real-video-mode');
+        playerOverlay.classList.remove('controls-idle');
+        currentTimeEl.textContent = '00:00';
+        totalTimeEl.textContent = '00:00';
+        scrubber.value = 0;
+
+        playerVideo.src = videoUrl;
+        playerVideo.currentTime = 0;
+        playerVideo.load();
+        const attempt = playerVideo.play();
+        if (attempt && typeof attempt.catch === 'function') {
+          attempt.catch(() => {
+            // Autoplay blocked with sound -> retry muted so video plays immediately
+            state.playerMuted = true;
+            updateVolumeUI();
+            playerVideo.play().catch(() => {});
+          });
+        }
+      } else {
+        startMockMode(item);
+      }
     }
 
     function closePlayer() {
       clearInterval(state.playerTimer);
+      clearTimeout(state.playerIdleTimer);
+
+      // Pause and cleanly reset HTML5 video
+      if (playerVideo) {
+        playerVideo.pause();
+        try {
+          playerVideo.currentTime = 0;
+        } catch (_err) {}
+        playerVideo.removeAttribute('src');
+        playerVideo.load();
+      }
+
+      // Exit fullscreen cleanly if active
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) exitFn.call(document).catch?.(() => {});
+      }
+
       state.playerPlaying = false;
-      playerOverlay.classList.remove('open');
+      state.playerRealMode = false;
+      playerOverlay.classList.remove('open', 'real-video-mode', 'is-playing', 'controls-idle');
       playerOverlay.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
     }
@@ -2739,16 +3266,49 @@
     document.getElementById('playerPlayPauseBtn').addEventListener('click', togglePlayerPlayback);
 
     scrubber.addEventListener('input', (e) => {
-      state.playerSeconds = Math.round((Number(e.target.value) / 100) * 2900);
-      currentTimeEl.textContent = formatTime(state.playerSeconds);
+      const ratio = Number(e.target.value) / 1000;
+      if (state.playerRealMode && Number.isFinite(playerVideo.duration) && playerVideo.duration > 0) {
+        const target = ratio * playerVideo.duration;
+        playerVideo.currentTime = target;
+        currentTimeEl.textContent = formatTime(target);
+      } else {
+        state.playerSeconds = Math.round(ratio * MOCK_DURATION_SEC);
+        currentTimeEl.textContent = formatTime(state.playerSeconds);
+      }
+      bumpPlayerControls();
     });
 
     document.getElementById('playerVolBtn').addEventListener('click', () => {
       state.playerMuted = !state.playerMuted;
-      document.getElementById('playerVolIcon').innerHTML = state.playerMuted
-        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
-        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
+      if (!state.playerMuted && state.playerVolume === 0) {
+        state.playerVolume = 0.8;
+      }
+      updateVolumeUI();
+      bumpPlayerControls();
     });
+
+    volumeRange.addEventListener('input', (e) => {
+      const vol = Number(e.target.value) / 100;
+      state.playerVolume = vol;
+      state.playerMuted = vol === 0;
+      updateVolumeUI();
+      bumpPlayerControls();
+    });
+
+    document.getElementById('playerFullscreenBtn').addEventListener('click', () => {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (isFs) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) exitFn.call(document);
+      } else {
+        const reqFn = playerOverlay.requestFullscreen || playerOverlay.webkitRequestFullscreen;
+        if (reqFn) reqFn.call(playerOverlay);
+      }
+      bumpPlayerControls();
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
 
     /* ==========================================================================
        8. NAVIGATION, SEARCH, DROPDOWNS & GLOBAL EVENTS
@@ -2759,11 +3319,22 @@
     });
 
     // Hero buttons
-    document.getElementById('heroPlayBtn').addEventListener('click', () => openPlayer('hero-1'));
-    document.getElementById('heroInfoBtn').addEventListener('click', () => openModal('hero-1'));
+    const heroPlayBtnEl = document.getElementById('heroPlayBtn');
+    const heroInfoBtnEl = document.getElementById('heroInfoBtn');
+    heroPlayBtnEl.addEventListener('mouseenter', () => SFX.hover());
+    heroInfoBtnEl.addEventListener('mouseenter', () => SFX.hover());
+    heroPlayBtnEl.addEventListener('click', () => {
+      SFX.click();
+      openPlayer('hero-1');
+    });
+    heroInfoBtnEl.addEventListener('click', () => {
+      SFX.click();
+      openModal('hero-1');
+    });
 
     // Hero Mute Toggle
     document.getElementById('muteToggleBtn').addEventListener('click', () => {
+      SFX.click();
       state.muted = !state.muted;
       document.getElementById('muteIcon').innerHTML = state.muted
         ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
@@ -2781,14 +3352,19 @@
     }
 
     document.querySelectorAll('[data-filter]').forEach((link) => {
+      link.addEventListener('mouseenter', () => SFX.hover());
       link.addEventListener('click', (e) => {
         e.preventDefault();
+        SFX.click();
         setActiveFilter(link.dataset.filter);
         document.getElementById('mobileBrowseMenu').classList.remove('open');
       });
     });
 
-    document.getElementById('custom-logo').addEventListener('click', () => setActiveFilter('all'));
+    document.getElementById('custom-logo').addEventListener('click', () => {
+      SFX.click();
+      setActiveFilter('all');
+    });
 
     // Mobile Browse Menu
     document.getElementById('mobileBrowseBtn').addEventListener('click', (e) => {
@@ -2912,10 +3488,14 @@
           // Ignore storage errors
         }
       }
-      document.body.classList.add('page-fade-out');
-      setTimeout(() => {
-        window.location.href = '/?skipIntro=1';
-      }, 250);
+      if (window.NFTransitions && typeof window.NFTransitions.navigate === 'function') {
+        window.NFTransitions.navigate('/?skipIntro=1');
+      } else {
+        document.body.classList.add('page-fade-out');
+        setTimeout(() => {
+          window.location.href = '/?skipIntro=1';
+        }, 250);
+      }
     }
 
     function resolveActiveProfile(allProfiles) {
@@ -2996,7 +3576,11 @@
       if (activeProfile.theme && activeProfile.theme.gradient) {
         activeAvatarEl.style.background = activeProfile.theme.gradient;
       }
-      activeAvatarEl.innerHTML = activeProfile.avatar || buildProfileAvatarSVG(activeProfile, 'nav');
+      if (typeof BDAY.renderAvatar === 'function') {
+        BDAY.renderAvatar(activeAvatarEl, activeProfile, 'nav');
+      } else {
+        activeAvatarEl.innerHTML = activeProfile.avatar || buildProfileAvatarSVG(activeProfile, 'nav');
+      }
       activeAvatarEl.title = activeProfile.name;
       activeNameEl.textContent = activeProfile.name;
 
@@ -3009,9 +3593,7 @@
         opt.className = `profile-option${isCurrent ? ' is-current' : ''}`;
         opt.dataset.profileId = profile.id;
         opt.innerHTML = `
-          <div class="profile-mini" style="background: linear-gradient(135deg, ${theme.bg1} 0%, ${theme.bg2} 100%); overflow: hidden;">
-            ${buildProfileAvatarSVG(profile, 'dd')}
-          </div>
+          <div class="profile-mini" style="background: linear-gradient(135deg, ${theme.bg1} 0%, ${theme.bg2} 100%);"></div>
           <span class="profile-option-name"></span>
           ${!isCurrent ? `
             <span class="profile-option-lock" title="PIN Required">
@@ -3022,6 +3604,12 @@
             </span>
           ` : ''}
         `;
+        const miniEl = opt.querySelector('.profile-mini');
+        if (typeof BDAY.renderAvatar === 'function') {
+          BDAY.renderAvatar(miniEl, profile, 'dd');
+        } else {
+          miniEl.innerHTML = buildProfileAvatarSVG(profile, 'dd');
+        }
         opt.querySelector('.profile-option-name').textContent = profile.name;
 
         opt.addEventListener('click', (e) => {
