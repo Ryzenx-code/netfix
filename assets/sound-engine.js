@@ -73,8 +73,15 @@
   function toggleMute() {
     const next = setMuted(!muted);
     if (!next) {
-      // Subtle confirmation feedback when unmuting
       click();
+    }
+    if (typeof window.showNetflixToast === 'function') {
+      window.showNetflixToast({
+        type: next ? 'red' : 'green',
+        title: next ? 'Sound Muted' : 'Sound Enabled',
+        subtitle: next ? 'UI audio effects paused across pages' : 'Cinematic audio effects active',
+        duration: 2100
+      });
     }
     return next;
   }
@@ -85,12 +92,14 @@
     return () => listeners.delete(fn);
   }
 
-  // Helper: create low-pass filtered voice routed to destination
+  // Helper: create low-pass filtered voice routed to destination (supports detune & filter sweep)
   function createVoice(c, {
     type = 'sine',
     startFreq = 440,
     endFreq = null,
+    detune = 0,
     filterFreq = 1600,
+    filterEndFreq = null,
     filterQ = 0.7,
     gainPeak = 0.04,
     startTime = null,
@@ -104,16 +113,22 @@
 
     osc.type = type;
     osc.frequency.setValueAtTime(Math.max(20, startFreq), now);
+    if (detune) {
+      osc.detune.setValueAtTime(detune, now);
+    }
     if (endFreq !== null && endFreq !== startFreq) {
       osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
     }
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(filterFreq, now);
+    filter.frequency.setValueAtTime(Math.max(40, filterFreq), now);
+    if (filterEndFreq !== null && filterEndFreq !== filterFreq) {
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, filterEndFreq), now + duration * 0.85);
+    }
     filter.Q.setValueAtTime(filterQ, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(attack, duration * 0.4));
+    gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(attack, duration * 0.45));
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(filter);
@@ -121,7 +136,7 @@
     gain.connect(c.destination);
 
     osc.start(now);
-    osc.stop(now + duration + 0.015);
+    osc.stop(now + duration + 0.02);
   }
 
   // 1. Ultra-subtle soft muffled tap (380Hz -> 240Hz, 30ms, gain: 0.025)
@@ -218,44 +233,117 @@
     });
   }
 
-  // 5. Warm Netflix-inspired sub-swell + soft C4 -> G4 harmonic chime (600ms decay, gain: 0.09)
+  // 5. Cinematic multi-layered success swell: D2/A2 sub-bass + sweeping low-pass + detuned D add9 chord
+  function playCinematicChord(c, { shimmer = false } = {}) {
+    const now = c.currentTime;
+
+    createVoice(c, {
+      type: 'sine',
+      startFreq: 73.42,
+      endFreq: 73.42,
+      filterFreq: 160,
+      filterEndFreq: 850,
+      filterQ: 0.85,
+      gainPeak: 0.105,
+      startTime: now,
+      attack: 0.06,
+      duration: 1.02
+    });
+    createVoice(c, {
+      type: 'triangle',
+      startFreq: 110.0,
+      endFreq: 110.0,
+      filterFreq: 160,
+      filterEndFreq: 850,
+      filterQ: 0.8,
+      gainPeak: 0.068,
+      startTime: now + 0.02,
+      attack: 0.06,
+      duration: 0.98
+    });
+
+    const add9 = [
+      { freq: 293.66, delay: 0.03, gain: 0.042 },
+      { freq: 369.99, delay: 0.065, gain: 0.036 },
+      { freq: 440.00, delay: 0.10, gain: 0.044 },
+      { freq: 659.25, delay: 0.145, gain: 0.038 }
+    ];
+
+    add9.forEach((n) => {
+      createVoice(c, {
+        type: 'triangle',
+        startFreq: n.freq,
+        detune: -4,
+        filterFreq: 420,
+        filterEndFreq: 1750,
+        filterQ: 0.7,
+        gainPeak: n.gain,
+        startTime: now + n.delay,
+        attack: 0.06,
+        duration: 0.95
+      });
+      createVoice(c, {
+        type: 'sine',
+        startFreq: n.freq,
+        detune: 4,
+        filterFreq: 520,
+        filterEndFreq: 2100,
+        filterQ: 0.65,
+        gainPeak: n.gain * 0.9,
+        startTime: now + n.delay + 0.008,
+        attack: 0.06,
+        duration: 0.95
+      });
+    });
+
+    if (shimmer) {
+      [587.33, 880.0].forEach((freq, idx) => {
+        createVoice(c, {
+          type: 'sine',
+          startFreq: freq,
+          detune: idx === 0 ? -3 : 3,
+          filterFreq: 900,
+          filterEndFreq: 2600,
+          gainPeak: 0.036,
+          startTime: now + 0.22 + idx * 0.07,
+          attack: 0.06,
+          duration: 0.92
+        });
+      });
+    }
+  }
+
   function unlock() {
     if (muted) return;
     const c = getContext();
     if (!c) return;
-    const now = c.currentTime;
+    playCinematicChord(c, { shimmer: false });
+  }
 
-    // Warm low sub-swell
-    createVoice(c, {
-      type: 'sine',
-      startFreq: 65.41,
-      endFreq: 98.0,
-      filterFreq: 240,
-      gainPeak: 0.085,
-      startTime: now,
-      attack: 0.09,
-      duration: 0.62
-    });
-    // C4 -> G4 soft harmonic chime
+  function adBlock() {
+    if (muted) return;
+    const c = getContext();
+    if (!c) return;
+    const now = c.currentTime;
     createVoice(c, {
       type: 'triangle',
-      startFreq: 261.63,
-      endFreq: 261.63,
-      filterFreq: 1100,
-      gainPeak: 0.07,
-      startTime: now + 0.04,
-      attack: 0.02,
-      duration: 0.42
+      startFreq: 245,
+      endFreq: 162,
+      filterFreq: 680,
+      gainPeak: 0.068,
+      startTime: now,
+      attack: 0.006,
+      duration: 0.11
     });
     createVoice(c, {
-      type: 'sine',
-      startFreq: 392.0,
-      endFreq: 392.0,
-      filterFreq: 1450,
-      gainPeak: 0.09,
-      startTime: now + 0.15,
-      attack: 0.025,
-      duration: 0.6
+      type: 'triangle',
+      startFreq: 210,
+      endFreq: 138,
+      filterFreq: 540,
+      gainPeak: 0.065,
+      startTime: now + 0.095,
+      attack: 0.006,
+      duration: 0.14
     });
   }
 
@@ -333,20 +421,7 @@
     if (muted) return;
     const c = getContext();
     if (!c) return;
-    const now = c.currentTime;
-    const chord = [261.63, 329.63, 392.0, 523.25, 659.25];
-    chord.forEach((freq, i) => {
-      createVoice(c, {
-        type: i >= 3 ? 'sine' : 'triangle',
-        startFreq: freq,
-        endFreq: freq,
-        filterFreq: 2000,
-        gainPeak: i === chord.length - 1 ? 0.095 : 0.068,
-        startTime: now + i * 0.065,
-        attack: 0.015,
-        duration: 0.62
-      });
-    });
+    playCinematicChord(c, { shimmer: true });
   }
 
   // Reusable mute/unmute SVG markup + button binder
@@ -384,6 +459,7 @@
     pinDigit,
     pinError,
     unlock,
+    adBlock,
     gameJump,
     gameMilestone,
     gameOver,

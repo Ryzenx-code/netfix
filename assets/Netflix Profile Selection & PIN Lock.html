@@ -782,8 +782,42 @@
       font-size: clamp(1.35rem, 2.5vw, 1.95rem);
       font-weight: 600;
       color: #ffffff;
-      margin-bottom: 24px;
+      margin-bottom: 14px;
       line-height: 1.25;
+    }
+
+    .pin-hint-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      max-width: 92%;
+      padding: 8px 18px;
+      margin-bottom: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      color: #f4f4f8;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      line-height: 1.35;
+    }
+
+    .pin-hint-badge-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #ff6b72;
+      background: rgba(229, 9, 20, 0.2);
+      border: 1px solid rgba(229, 9, 20, 0.42);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
     }
 
     /* 4 Square PIN Input Boxes */
@@ -1517,8 +1551,14 @@
         margin-bottom: 4px;
       }
       .pin-heading {
-        font-size: 1.2rem;
+        font-size: 1.18rem;
+        margin-bottom: 10px;
+      }
+      .pin-hint-badge {
+        padding: 6px 13px;
         margin-bottom: 14px;
+        font-size: 12.5px;
+        gap: 7px;
       }
       .pin-boxes {
         gap: 10px;
@@ -1564,8 +1604,13 @@
         margin-bottom: 6px;
       }
       .pin-heading {
-        font-size: 1.1rem;
+        font-size: 1.08rem;
+        margin-bottom: 8px;
+      }
+      .pin-hint-badge {
+        padding: 5px 12px;
         margin-bottom: 10px;
+        font-size: 12px;
       }
       .pin-box {
         width: 44px;
@@ -1678,6 +1723,10 @@
       <div class="pin-avatar-preview" id="pinAvatarPreview"></div>
       <p class="pin-subtitle">Profile Lock is currently on.</p>
       <h2 class="pin-heading">Enter your PIN to access this profile.</h2>
+      <div class="pin-hint-badge" id="pinHintBadge" role="note" aria-live="polite">
+        <span class="pin-hint-badge-label">HINT</span>
+        <span class="pin-hint-badge-text" id="pinHintBadgeText"></span>
+      </div>
 
       <!-- 4 Square PIN Boxes -->
       <div class="pin-boxes" id="pinBoxes" aria-label="4-digit PIN entry">
@@ -1810,6 +1859,7 @@
   </section>
 
   <script src="/assets/birthday-config.js"></script>
+  <script src="/assets/toast.js"></script>
   <script src="/assets/sound-engine.js"></script>
   <script src="/assets/transitions.js"></script>
   <script>
@@ -1817,7 +1867,7 @@
        1. PROFILE DATA, PRESET COLORS & LOCALSTORAGE PERSISTENCE
        ========================================================================== */
     const CFG = window.BIRTHDAY_CONFIG || {};
-    const STORAGE_KEY = CFG.storageKey || 'nf_profiles_v2_bday';
+    const STORAGE_KEY = CFG.storageKey || 'nf_profiles_v3_bday';
 
     const THEME_GLOW_FALLBACK = {
       red:    'rgba(229, 9, 20, 0.52)',
@@ -1847,6 +1897,7 @@
           id: p.id,
           name: p.name,
           pin: p.pin,
+          pinHint: p.pinHint || '',
           themeId: p.themeId || p.theme || 'red',
           avatarImage: typeof p.avatarImage === 'string' ? p.avatarImage.trim() : '',
           subtitle: p.subtitle || '',
@@ -1854,10 +1905,10 @@
           isKids: Boolean(p.isKids)
         }))
       : [
-          { id: 'p1', name: 'Birthday Star', pin: '1234', themeId: 'red',    avatarImage: '', subtitle: 'Main Premiere',         route: '/home?profile=p1', isKids: false },
-          { id: 'p2', name: 'Memories',      pin: '2580', themeId: 'blue',   avatarImage: '', subtitle: 'Seasons & Episodes',    route: '/memories',        isKids: false },
-          { id: 'p3', name: 'Squad Wishes',  pin: '0000', themeId: 'gold',   avatarImage: '', subtitle: 'Cast & Crew Notes',     route: '/wishes',          isKids: false },
-          { id: 'p4', name: 'Secret Vault',  pin: '4321', themeId: 'purple', avatarImage: '', subtitle: 'Post-Credits Surprise', route: '/secret',          isKids: false }
+          { id: 'p1', name: 'Birthday Star', pin: '1234', pinHint: "World's toughest password 🔐😅", themeId: 'red',    avatarImage: '', subtitle: 'Main Premiere',         route: '/home?profile=p1', isKids: false },
+          { id: 'p2', name: 'Memories',      pin: '2006', pinHint: 'Your year of birth 🍼✨',        themeId: 'blue',   avatarImage: '', subtitle: 'Seasons & Episodes',    route: '/memories',        isKids: false },
+          { id: 'p3', name: 'Squad Wishes',  pin: '0901', pinHint: 'DOB of yours DDMM 🎂🎈',         themeId: 'gold',   avatarImage: '', subtitle: 'Cast & Crew Notes',     route: '/wishes',          isKids: false },
+          { id: 'p4', name: 'Secret Vault',  pin: '2203', pinHint: 'My DOB DDMM 🤫📅',               themeId: 'purple', avatarImage: '', subtitle: 'Post-Credits Surprise', route: '/secret',          isKids: false }
         ];
 
     // Render custom wordmark inside header #custom-logo slot
@@ -1874,10 +1925,11 @@
         if (!raw) return structuredClone(DEFAULT_PROFILES);
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length === 4) {
-          // Ensure route, subtitle, and config avatarImage stay hydrated from config defaults
+          // Ensure route, subtitle, pinHint, and config avatarImage stay hydrated from config defaults
           return parsed.map((saved, i) => ({
             ...DEFAULT_PROFILES[i],
             ...saved,
+            pinHint: DEFAULT_PROFILES[i].pinHint || saved.pinHint || '',
             avatarImage: DEFAULT_PROFILES[i].avatarImage || saved.avatarImage || '',
             route: DEFAULT_PROFILES[i].route
           }));
@@ -2030,7 +2082,6 @@
       profilesRow.innerHTML = '';
       state.profiles.forEach((profile) => {
         const theme = getTheme(profile.themeId);
-        const isDinoChallenge = profile.id === 'p3';
         const card = document.createElement('div');
         card.className = 'profile-card';
         card.style.setProperty('--profile-glow', theme.glow || 'rgba(229, 9, 20, 0.45)');
@@ -2038,12 +2089,7 @@
         card.style.setProperty('--ring-c2', theme.bg2 || '#e50914');
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
-        card.setAttribute(
-          'aria-label',
-          isDinoChallenge
-            ? `${profile.name} profile, 300 point mini-game unlock`
-            : `${profile.name} profile, PIN locked`
-        );
+        card.setAttribute('aria-label', `${profile.name} profile, PIN locked`);
 
         card.innerHTML = `
           <div class="avatar-stage">
@@ -2063,24 +2109,12 @@
           <span class="profile-name"></span>
           ${profile.subtitle ? '<span class="profile-subtitle"></span>' : ''}
           <div class="profile-status-row">
-            <span class="profile-lock-icon" title="${isDinoChallenge ? 'Score 300 PTS to Unlock' : 'PIN Lock Active'}">
+            <span class="profile-lock-icon" title="PIN Lock Active">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="11" width="16" height="10" rx="2"></rect>
                 <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
               </svg>
             </span>
-            ${isDinoChallenge ? `
-              <span class="profile-game-badge" title="Mini-game challenge: Score 300 PTS to unlock">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="2" y="6" width="20" height="12" rx="4"></rect>
-                  <path d="M6 12h4"></path>
-                  <path d="M8 10v4"></path>
-                  <circle cx="15.5" cy="11" r="0.8" fill="currentColor"></circle>
-                  <circle cx="17.5" cy="13" r="0.8" fill="currentColor"></circle>
-                </svg>
-                <span>300 PTS</span>
-              </span>
-            ` : ''}
           </div>
         `;
 
@@ -2094,8 +2128,6 @@
           SFX.click();
           if (state.manageMode) {
             openEditModal(profile.id);
-          } else if (isDinoChallenge) {
-            openDinoChallenge(profile.id);
           } else {
             openPinOverlay(profile.id);
           }
@@ -2132,19 +2164,33 @@
     const pinBoxNodes = Array.from(pinBoxesEl.querySelectorAll('.pin-box'));
     const pinErrorMsg = document.getElementById('pinErrorMsg');
     const pinHintPill = document.getElementById('pinHintPill');
+    const pinHintBadge = document.getElementById('pinHintBadge');
+    const pinHintBadgeText = document.getElementById('pinHintBadgeText');
 
     function openPinOverlay(profileId) {
       const profile = state.profiles.find((p) => p.id === profileId);
       if (!profile) return;
 
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+
       state.activeProfileId = profileId;
       state.enteredPin = '';
       state.pinLockedInput = false;
 
+      const hintStr = (profile.pinHint || '').trim();
+      if (pinHintBadge && pinHintBadgeText) {
+        pinHintBadgeText.textContent = hintStr || 'Enter your 4-digit profile PIN';
+        pinHintBadge.style.display = hintStr ? 'inline-flex' : 'none';
+      }
+
       mountAvatar(pinAvatarPreview, profile, 'pin');
       pinErrorMsg.classList.remove('visible');
       pinHintPill.classList.remove('visible');
-      pinHintPill.textContent = `Current PIN for ${profile.name}: ${profile.pin}`;
+      pinHintPill.textContent = hintStr
+        ? `Clue for ${profile.name}: ${hintStr}`
+        : `Ask your bestie for the ${profile.name} PIN clue!`;
       syncPinBoxes();
 
       pinOverlay.classList.add('open');
@@ -2208,10 +2254,33 @@
 
       if (state.enteredPin === profile.pin) {
         SFX.unlock();
-        setTimeout(() => {
-          closePinOverlay();
-          triggerUnlockTransition(profile, true);
-        }, 180);
+        if (profile.id === 'p3') {
+          if (typeof window.showNetflixToast === 'function') {
+            window.showNetflixToast({
+              type: 'success',
+              title: 'PIN Verified!',
+              subtitle: `One last step: score 300 PTS to unlock ${profile.name}`,
+              duration: 3000
+            });
+          }
+          setTimeout(() => {
+            closePinOverlay();
+            openDinoChallenge(profile.id);
+          }, 240);
+        } else {
+          if (typeof window.showNetflixToast === 'function') {
+            window.showNetflixToast({
+              type: 'success',
+              title: `${profile.name} Unlocked`,
+              subtitle: `Entering ${profile.subtitle || 'your profile'}...`,
+              duration: 2400
+            });
+          }
+          setTimeout(() => {
+            closePinOverlay();
+            triggerUnlockTransition(profile, true);
+          }, 180);
+        }
       } else {
         SFX.pinError();
         syncPinBoxes(true);
@@ -2243,6 +2312,19 @@
       setTimeout(() => btn.classList.remove('pressed'), 130);
     }
 
+    // Capture-phase window listeners for Dino Runner so Spacebar never gets stolen by background buttons
+    window.addEventListener('keydown', (e) => {
+      if (dinoOverlay.classList.contains('open')) {
+        handleDinoKeyDown(e);
+      }
+    }, true);
+
+    window.addEventListener('keyup', (e) => {
+      if (dinoOverlay.classList.contains('open')) {
+        handleDinoKeyUp(e);
+      }
+    }, true);
+
     document.addEventListener('keydown', (e) => {
       if (editModalBackdrop.classList.contains('open')) {
         if (e.key === 'Escape') closeEditModal();
@@ -2250,7 +2332,6 @@
       }
 
       if (dinoOverlay.classList.contains('open')) {
-        handleDinoKeyDown(e);
         return;
       }
 
@@ -2268,12 +2349,6 @@
       } else if (e.key === 'Delete') {
         flashKeyVisual('clear');
         handlePinKey('clear');
-      }
-    });
-
-    document.addEventListener('keyup', (e) => {
-      if (dinoOverlay.classList.contains('open')) {
-        handleDinoKeyUp(e);
       }
     });
 
@@ -2512,6 +2587,15 @@
       spawnWinBurst();
 
       const targetProfile = dinoGame.profile;
+      if (typeof window.showNetflixToast === 'function') {
+        window.showNetflixToast({
+          type: 'success',
+          title: '300 PTS! Squad Wishes Unlocked',
+          subtitle: 'Opening cast & crew birthday notes...',
+          duration: 2800
+        });
+      }
+
       clearTimeout(dinoGame.winTimerId);
       dinoGame.winTimerId = setTimeout(() => {
         closeDinoChallenge();
@@ -2562,12 +2646,21 @@
       dinoGame.speed = 315 + progress * 125;
 
       if (dinoGame.score >= dinoGame.nextMilestone && dinoGame.nextMilestone < DINO_TARGET_SCORE) {
+        const reached = dinoGame.nextMilestone;
         SFX.gameMilestone();
         dinoGame.flashAlpha = 0.24;
-        dinoGame.flashLabel = `${dinoGame.nextMilestone} PTS!`;
+        dinoGame.flashLabel = `${reached} PTS!`;
         dinoGame.flashTimer = 0.95;
         dinoScoreText.classList.add('milestone-pop');
         setTimeout(() => dinoScoreText.classList.remove('milestone-pop'), 550);
+        if (typeof window.showNetflixToast === 'function') {
+          window.showNetflixToast({
+            type: 'info',
+            title: `${reached} PTS Milestone!`,
+            subtitle: `${DINO_TARGET_SCORE - reached} more points to unlock`,
+            duration: 2100
+          });
+        }
         dinoGame.nextMilestone += 100;
       }
 
@@ -3017,6 +3110,10 @@
       const profile = state.profiles.find((p) => p.id === profileId);
       if (!profile) return;
 
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+
       dinoGame.profile = profile;
       dinoGame.active = true;
       mountAvatar(dinoAvatarPreview, profile, 'dino');
@@ -3030,6 +3127,12 @@
 
       dinoOverlay.classList.add('open');
       dinoOverlay.setAttribute('aria-hidden', 'false');
+
+      requestAnimationFrame(() => {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+      });
 
       dinoGame.lastTime = performance.now();
       cancelAnimationFrame(dinoGame.rafId);
@@ -3051,23 +3154,34 @@
     function handleDinoKeyDown(e) {
       if (e.key === 'Escape') {
         e.preventDefault();
+        e.stopPropagation();
         SFX.click();
         closeDinoChallenge();
         return;
       }
-      if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      if (
+        e.code === 'Space' ||
+        e.key === ' ' ||
+        e.key === 'Spacebar' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'w' ||
+        e.key === 'W'
+      ) {
         e.preventDefault();
+        e.stopPropagation();
         if (!e.repeat) triggerDinoJump();
         return;
       }
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
         e.preventDefault();
+        e.stopPropagation();
         setDinoDuck(true);
       }
     }
 
     function handleDinoKeyUp(e) {
       if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        e.stopPropagation();
         setDinoDuck(false);
       }
     }

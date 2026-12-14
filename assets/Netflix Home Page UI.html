@@ -607,9 +607,26 @@
       transition: transform 8s ease-out;
     }
 
+    .hero-trailer-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+    }
+
+    .hero-trailer-video.is-ready {
+      opacity: 1;
+    }
+
     .hero-vignette-left {
       position: absolute;
       inset: 0;
+      z-index: 2;
       background: linear-gradient(77deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0) 85%);
       pointer-events: none;
     }
@@ -620,6 +637,7 @@
       right: 0;
       bottom: 0;
       height: 34%;
+      z-index: 2;
       background: linear-gradient(180deg, rgba(13, 13, 15, 0) 0%, rgba(13, 13, 15, 0.72) 58%, #0d0d0f 100%);
       pointer-events: none;
     }
@@ -1984,6 +2002,15 @@
       alt="Birthday Premiere"
       referrerpolicy="no-referrer"
     />
+    <video
+      class="hero-trailer-video"
+      id="heroTrailerVideo"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="metadata"
+    ></video>
     <div class="hero-vignette-left"></div>
     <div class="hero-vignette-bottom"></div>
 
@@ -2214,6 +2241,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="/assets/birthday-config.js"></script>
+  <script src="/assets/toast.js"></script>
   <script src="/assets/sound-engine.js"></script>
   <script src="/assets/transitions.js"></script>
   <script>
@@ -2226,6 +2254,9 @@
     const BDAY_FRIEND = BDAY.friendName || 'BESTIE';
     const BDAY_AGE = BDAY.turningAge || '21';
     const BDAY_HERO = BDAY.hero || {};
+    const P1_PROFILE = (Array.isArray(BDAY.profiles) ? BDAY.profiles.find((p) => p.id === 'p1') : null) || {};
+    const heroTrailerVideo = document.getElementById('heroTrailerVideo');
+    let heroTrailerAvailable = false;
 
     if (typeof BDAY.renderLogo === 'function') {
       BDAY.renderLogo(document.getElementById('custom-logo'));
@@ -2257,6 +2288,27 @@
       if (heroMaturity && BDAY_HERO.maturity) {
         heroMaturity.textContent = BDAY_HERO.maturity;
       }
+
+      // Mount looping hero trailer video with graceful fallback if MP4 is not uploaded yet
+      const trailerSrc = (P1_PROFILE.heroTrailerSrc || '').trim();
+      if (heroTrailerVideo && trailerSrc) {
+        heroTrailerVideo.muted = true;
+        heroTrailerVideo.addEventListener('canplay', () => {
+          heroTrailerAvailable = true;
+          heroTrailerVideo.classList.add('is-ready');
+          heroTrailerVideo.play().catch(() => {});
+        }, { once: true });
+        heroTrailerVideo.addEventListener('error', () => {
+          heroTrailerAvailable = false;
+          heroTrailerVideo.classList.remove('is-ready');
+          heroTrailerVideo.style.display = 'none';
+          heroTrailerVideo.removeAttribute('src');
+        });
+        heroTrailerVideo.src = trailerSrc;
+        heroTrailerVideo.load();
+      } else if (heroTrailerVideo) {
+        heroTrailerVideo.style.display = 'none';
+      }
     })();
 
     /* ==========================================================================
@@ -2277,7 +2329,7 @@
         synopsis: BDAY_HERO.birthdayLetter || BDAY_HERO.synopsis || `Celebrating Season ${BDAY_AGE} of ${BDAY_FRIEND}!`,
         img: BDAY_HERO.backdrop || '/src/assets/images/birthday_hero_backdrop_1797237002448.jpg',
         poster: BDAY_HERO.backdrop || '/src/assets/images/birthday_hero_backdrop_1797237002448.jpg',
-        videoSrc: (BDAY.tributeVideoSrc || BDAY_HERO.videoSrc || '').trim()
+        videoSrc: (P1_PROFILE.mainVideoSrc || BDAY.tributeVideoSrc || BDAY_HERO.videoSrc || '').trim()
       },
       'cw-1': {
         id: 'cw-1',
@@ -2676,8 +2728,18 @@
       arrowRight: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>`
     };
 
-    function showToast(msg) {
+    function showToast(msg, type) {
+      if (typeof window.showNetflixToast === 'function') {
+        const inferredType = type || (/removed/i.test(msg) ? 'alert' : /(added|rated|unlocked)/i.test(msg) ? 'success' : 'info');
+        window.showNetflixToast({
+          type: inferredType,
+          title: msg,
+          duration: 2400
+        });
+        return;
+      }
       const toast = document.getElementById('toast');
+      if (!toast) return;
       toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(toast._t);
@@ -3200,11 +3262,15 @@
       clearInterval(state.playerTimer);
       clearTimeout(state.playerIdleTimer);
 
+      if (heroTrailerVideo && heroTrailerAvailable) {
+        try { heroTrailerVideo.pause(); } catch (_err) {}
+      }
+
       playerOverlay.classList.add('open');
       playerOverlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
 
-      const videoUrl = (item.videoSrc || (id === 'hero-1' ? (BDAY.tributeVideoSrc || '') : '')).trim();
+      const videoUrl = (item.videoSrc || (id === 'hero-1' ? (P1_PROFILE.mainVideoSrc || BDAY.tributeVideoSrc || '') : '')).trim();
       updateVolumeUI();
       updateFullscreenUI();
 
@@ -3258,6 +3324,10 @@
       playerOverlay.classList.remove('open', 'real-video-mode', 'is-playing', 'controls-idle');
       playerOverlay.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+
+      if (heroTrailerVideo && heroTrailerAvailable) {
+        heroTrailerVideo.play().catch(() => {});
+      }
     }
 
     document.getElementById('playerCloseBtn').addEventListener('click', closePlayer);
@@ -3336,9 +3406,23 @@
     document.getElementById('muteToggleBtn').addEventListener('click', () => {
       SFX.click();
       state.muted = !state.muted;
+      if (heroTrailerVideo && heroTrailerAvailable) {
+        heroTrailerVideo.muted = state.muted;
+        if (!state.muted) {
+          heroTrailerVideo.play().catch(() => {});
+        }
+      }
       document.getElementById('muteIcon').innerHTML = state.muted
         ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
         : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
+      if (typeof window.showNetflixToast === 'function') {
+        window.showNetflixToast({
+          type: 'info',
+          title: state.muted ? 'Trailer Muted' : 'Trailer Sound On',
+          subtitle: heroTrailerAvailable ? 'Hero preview audio updated' : 'Ready when trailer video is added',
+          duration: 1800
+        });
+      }
     });
 
     // Nav Filter Links
@@ -3417,7 +3501,7 @@
     });
 
     // Profile Context & Switcher Loop
-    const PROFILE_STORAGE_KEY = BDAY.storageKey || 'nf_profiles_v2_bday';
+    const PROFILE_STORAGE_KEY = BDAY.storageKey || 'nf_profiles_v3_bday';
     const PROFILE_THEMES = Array.isArray(BDAY.avatarThemes) && BDAY.avatarThemes.length
       ? BDAY.avatarThemes
       : [
