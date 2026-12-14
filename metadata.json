@@ -1,0 +1,5 @@
+{
+  "name": "Netflix Birthday Experience",
+  "description": "A Netflix-style birthday experience featuring an intro animation, PIN-locked profile selection, and a custom streaming home page.",
+  "requestFramePermissions": []
+}

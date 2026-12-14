@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BESTIEFLIX — Memories</title>
+  <style>
+    /* ==========================================================================
+       1. EXACT NETFLIX DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-main: #141414;
+      --bg-surface: #181818;
+      --bg-elevated: #232323;
+      --accent-red: #e50914;
+      --accent-red-hover: #f40612;
+      --text-primary: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-muted: #808080;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --nav-height: 68px;
+      --side-padding: 4%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Netflix Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    body {
+      animation: pageFadeIn 0.35s ease;
+    }
+
+    body.page-fade-out {
+      opacity: 0;
+      transition: opacity 250ms ease;
+      pointer-events: none;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    .episode-card:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       2. FIXED 68PX TOP NAVBAR
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      padding: 0 var(--side-padding);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      z-index: 900;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 10%, rgba(0, 0, 0, 0));
+      transition: background-color 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      background-color: var(--bg-main);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    .logo-slot {
+      min-width: 95px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-context {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .active-profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .active-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .active-avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .active-avatar .kids-pill {
+      display: none;
+    }
+
+    .active-name {
+      font-size: 13.5px;
+      color: #e5e5e5;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e5e5;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .switch-btn:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #000000;
+    }
+
+    /* ==========================================================================
+       3. PAGE HEADER & SEASON CONTROLS
+       ========================================================================== */
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 104px var(--side-padding) 80px;
+    }
+
+    .series-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 32px;
+    }
+
+    .series-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 8px;
+    }
+
+    .series-title {
+      font-size: clamp(2rem, 3.8vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      margin-bottom: 10px;
+      text-wrap: balance;
+    }
+
+    .series-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .series-meta .match {
+      color: #46d369;
+      font-weight: 700;
+    }
+
+    .series-meta .sep {
+      color: #555555;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .season-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .season-tab {
+      height: 36px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 3px;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .season-tab:hover {
+      color: #ffffff;
+    }
+
+    .season-tab.active {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .play-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 22px;
+      background: var(--accent-red);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .play-all-btn:hover {
+      background: var(--accent-red-hover);
+    }
+
+    .play-all-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       4. NETFLIX SEASONS & EPISODES LIST
+       ========================================================================== */
+    .episodes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .episode-card {
+      display: grid;
+      grid-template-columns: 56px 260px 1fr;
+      align-items: center;
+      gap: 24px;
+      padding: 20px 24px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .episode-card:hover {
+      background: var(--bg-elevated);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .ep-number {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.18s ease;
+    }
+
+    .episode-card:hover .ep-number {
+      color: #ffffff;
+    }
+
+    .ep-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 4px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #252525 0%, #1a1a1a 100%);
+    }
+
+    .ep-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .episode-card:hover .ep-thumb {
+      transform: scale(1.05);
+    }
+
+    .ep-thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .episode-card:hover .ep-thumb-overlay {
+      opacity: 1;
+    }
+
+    .ep-play-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(20, 20, 20, 0.78);
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ep-info {
+      min-width: 0;
+    }
+
+    .ep-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 6px;
+    }
+
+    .ep-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .ep-duration {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ep-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ep-meta .sep {
+      color: #555555;
+    }
+
+    .ep-caption {
+      font-size: 14.5px;
+      color: #d2d2d2;
+      line-height: 1.58;
+      max-width: 68ch;
+    }
+
+    /* ==========================================================================
+       5. DARK LIGHTBOX MODAL WITH NEXT / PREV NAVIGATION
+       ========================================================================== */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(6px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .lightbox-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-dialog {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9);
+      transform: scale(0.96);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .lightbox-backdrop.open .lightbox-dialog {
+      transform: scale(1);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(20, 20, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .lightbox-close:hover {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+
+    .lightbox-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0a0a0a;
+      overflow: hidden;
+    }
+
+    .lightbox-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lightbox-media-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 55%, rgba(24, 24, 24, 0.96) 100%);
+      pointer-events: none;
+    }
+
+    .lightbox-body {
+      padding: 20px 32px 28px;
+    }
+
+    .lightbox-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lightbox-meta-row .ep-label {
+      color: var(--accent-red);
+      font-weight: 700;
+    }
+
+    .lightbox-meta-row .sep {
+      color: #555555;
+    }
+
+    .lightbox-title {
+      font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .lightbox-caption {
+      font-size: 15px;
+      color: #dcdcdc;
+      line-height: 1.65;
+      margin-bottom: 24px;
+      max-width: 72ch;
+    }
+
+    .lightbox-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      gap: 12px;
+    }
+
+    .lb-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .lb-nav-btn:hover {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .lb-counter {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       6. RESPONSIVE ADJUSTMENTS & REDUCED MOTION
+       ========================================================================== */
+    @media (max-width: 820px) {
+      .episode-card {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 16px;
+      }
+      .ep-number {
+        text-align: left;
+        font-size: 16px;
+        color: var(--accent-red);
+      }
+      .nav-context {
+        display: none;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .active-name {
+        display: none;
+      }
+      .lightbox-body {
+        padding: 16px 20px 22px;
+      }
+      .switch-btn {
+        padding: 0 12px;
+        font-size: 12.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed 68px Top Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-left">
+      <a href="/?skipIntro=1" class="logo-slot" id="custom-logo" aria-label="Switch Profile"></a>
+      <span class="nav-context" id="navContext">Memories · Seasons &amp; Episodes</span>
+    </div>
+    <div class="nav-right">
+      <div class="active-profile-chip">
+        <div class="active-avatar" id="activeAvatar"></div>
+        <span class="active-name" id="activeName">Memories</span>
+      </div>
+      <button class="switch-btn" id="switchProfileBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 3h5v5"></path>
+          <path d="M4 20L21 3"></path>
+          <path d="M21 16v5h-5"></path>
+          <path d="M15 15l6 6"></path>
+          <path d="M4 4l5 5"></path>
+        </svg>
+        <span>Switch Profile</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="series-header">
+      <div>
+        <p class="series-kicker" id="seriesKicker">Memory Archive</p>
+        <h1 class="series-title" id="seriesTitle">Seasons &amp; Episodes</h1>
+        <div class="series-meta" id="seriesMeta"></div>
+      </div>
+
+      <div class="header-controls">
+        <div class="season-tabs" id="seasonTabs" role="tablist" aria-label="Filter by season"></div>
+        <button class="play-all-btn" id="playHighlightsBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 4l15 8-15 8V4z"></path>
+          </svg>
+          <span>View Gallery</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="episodes-list" id="episodesList" aria-label="Memory episodes"></section>
+  </main>
+
+  <!-- Dark Lightbox Modal -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox-dialog">
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close memory viewer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="lightbox-media">
+        <img id="lbImg" src="" alt="" referrerpolicy="no-referrer" />
+        <div class="lightbox-media-scrim"></div>
+      </div>
+      <div class="lightbox-body">
+        <div class="lightbox-meta-row" id="lbMeta"></div>
+        <h2 class="lightbox-title" id="lbTitle"></h2>
+        <p class="lightbox-caption" id="lbCaption"></p>
+        <div class="lightbox-nav">
+          <button class="lb-nav-btn" id="lbPrevBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            <span>Previous</span>
+          </button>
+          <span class="lb-counter" id="lbCounter">1 / 6</span>
+          <button class="lb-nav-btn" id="lbNextBtn" type="button">
+            <span>Next</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/birthday-config.js"></script>
+  <script>
+    const CFG = window.BIRTHDAY_CONFIG || {};
+    const friendName = CFG.friendName || 'BESTIE';
+    const turningAge = CFG.turningAge || '21';
+    const allMemories = Array.isArray(CFG.memories) ? CFG.memories : [];
+
+    // Render logo wordmark
+    if (typeof CFG.renderLogo === 'function') {
+      CFG.renderLogo(document.getElementById('custom-logo'));
+    }
+    document.title = `${CFG.logoText || 'BESTIEFLIX'} — Memories`;
+
+    // Hydrate active profile from sessionStorage or config p2
+    (function hydrateProfile() {
+      const p2 = (CFG.profiles || []).find((p) => p.id === 'p2') || { id: 'p2', name: 'Memories', themeId: 'blue' };
+      let active = null;
+      try {
+        const raw = sessionStorage.getItem('nf_active_profile');
+        if (raw) active = JSON.parse(raw);
+      } catch (e) {}
+      const profile = active && active.id === 'p2' ? active : p2;
+      document.getElementById('activeName').textContent = profile.name || 'Memories';
+      const avatarEl = document.getElementById('activeAvatar');
+      if (profile.avatar) {
+        avatarEl.innerHTML = profile.avatar;
+      } else if (typeof CFG.renderAvatarSVG === 'function') {
+        avatarEl.innerHTML = CFG.renderAvatarSVG(profile, 'mem');
+      }
+    })();
+
+    // Smooth Switch Profile navigation
+    function goSwitchProfile(e) {
+      if (e) e.preventDefault();
+      document.body.classList.add('page-fade-out');
+      setTimeout(() => {
+        window.location.href = '/?skipIntro=1';
+      }, 250);
+    }
+
+    document.getElementById('switchProfileBtn').addEventListener('click', goSwitchProfile);
+    document.getElementById('custom-logo').addEventListener('click', goSwitchProfile);
+
+    // Navbar scroll styling
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 18);
+    });
+
+    // Header copy & metadata
+    document.getElementById('seriesKicker').textContent = `Starring ${friendName}`;
+    document.getElementById('seriesTitle').textContent = 'Memories: Seasons & Episodes';
+    const seasons = [...new Set(allMemories.map((m) => m.season || 1))].sort((a, b) => a - b);
+    document.getElementById('seriesMeta').innerHTML = `
+      <span class="match">100% Unforgettable</span>
+      <span class="sep">&middot;</span>
+      <span>Season ${turningAge} Archive</span>
+      <span class="sep">&middot;</span>
+      <span>${allMemories.length} Episodes</span>
+      <span class="sep">&middot;</span>
+      <span>HD</span>
+    `;
+
+    // Filtering state
+    let selectedSeason = 'all';
+    let visibleMemories = [...allMemories];
+    let lightboxIdx = 0;
+
+    const seasonTabsEl = document.getElementById('seasonTabs');
+    const episodesListEl = document.getElementById('episodesList');
+
+    function renderSeasonTabs() {
+      const tabs = [{ id: 'all', label: 'All Episodes' }, ...seasons.map((s) => ({ id: String(s), label: `Season ${s}` }))];
+      seasonTabsEl.innerHTML = '';
+      tabs.forEach((t) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `season-tab${selectedSeason === t.id ? ' active' : ''}`;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', selectedSeason === t.id ? 'true' : 'false');
+        btn.textContent = t.label;
+        btn.addEventListener('click', () => {
+          selectedSeason = t.id;
+          renderSeasonTabs();
+          renderEpisodes();
+        });
+        seasonTabsEl.appendChild(btn);
+      });
+    }
+
+    function renderEpisodes() {
+      visibleMemories = selectedSeason === 'all'
+        ? [...allMemories]
+        : allMemories.filter((m) => String(m.season || 1) === selectedSeason);
+
+      episodesListEl.innerHTML = '';
+      visibleMemories.forEach((mem, index) => {
+        const epNum = String(mem.episode || index + 1).padStart(2, '0');
+        const card = document.createElement('article');
+        card.className = 'episode-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `Open Episode ${epNum}: ${mem.title}`);
+
+        card.innerHTML = `
+          <div class="ep-number">${epNum}</div>
+          <div class="ep-thumb-wrap">
+            <img class="ep-thumb" src="${mem.image}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+            <div class="ep-thumb-overlay">
+              <div class="ep-play-circle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6 4l15 8-15 8V4z"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="ep-info">
+            <div class="ep-top-row">
+              <h2 class="ep-title"></h2>
+              <span class="ep-duration"></span>
+            </div>
+            <div class="ep-meta">
+              <span class="ep-season"></span>
+              <span class="sep">&middot;</span>
+              <span class="ep-date"></span>
+              ${mem.location ? '<span class="sep">&middot;</span><span class="ep-loc"></span>' : ''}
+            </div>
+            <p class="ep-caption"></p>
+          </div>
+        `;
+
+        card.querySelector('.ep-thumb').alt = mem.title;
+        card.querySelector('.ep-title').textContent = mem.title;
+        card.querySelector('.ep-duration').textContent = mem.duration || '';
+        card.querySelector('.ep-season').textContent = `Season ${mem.season || 1}`;
+        card.querySelector('.ep-date').textContent = mem.date || '';
+        if (mem.location) {
+          card.querySelector('.ep-loc').textContent = mem.location;
+        }
+        card.querySelector('.ep-caption').textContent = mem.caption || '';
+
+        const open = () => openLightbox(index);
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+
+        episodesListEl.appendChild(card);
+      });
+    }
+
+    // Lightbox viewer
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbMeta = document.getElementById('lbMeta');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbCaption = document.getElementById('lbCaption');
+    const lbCounter = document.getElementById('lbCounter');
+
+    function updateLightbox() {
+      const mem = visibleMemories[lightboxIdx];
+      if (!mem) return;
+      const epNum = String(mem.episode || lightboxIdx + 1).padStart(2, '0');
+      lbImg.src = mem.image;
+      lbImg.alt = mem.title;
+      lbMeta.innerHTML = `
+        <span class="ep-label">S${mem.season || 1} &middot; E${epNum}</span>
+        <span class="sep">&middot;</span>
+        <span>${mem.date || ''}</span>
+        ${mem.location ? `<span class="sep">&middot;</span><span>${mem.location}</span>` : ''}
+      `;
+      lbTitle.textContent = mem.title;
+      lbCaption.textContent = mem.caption || '';
+      lbCounter.textContent = `${lightboxIdx + 1} / ${visibleMemories.length}`;
+    }
+
+    function openLightbox(idx) {
+      if (!visibleMemories.length) return;
+      lightboxIdx = (idx + visibleMemories.length) % visibleMemories.length;
+      updateLightbox();
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    function stepLightbox(delta) {
+      if (!visibleMemories.length) return;
+      lightboxIdx = (lightboxIdx + delta + visibleMemories.length) % visibleMemories.length;
+      updateLightbox();
+    }
+
+    document.getElementById('playHighlightsBtn').addEventListener('click', () => openLightbox(0));
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    document.getElementById('lbPrevBtn').addEventListener('click', () => stepLightbox(-1));
+    document.getElementById('lbNextBtn').addEventListener('click', () => stepLightbox(1));
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+      if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+
+    renderSeasonTabs();
+    renderEpisodes();
+  </script>
+</body>
+</html>

@@ -37,6 +37,59 @@
       user-select: none;
     }
 
+    body.intro-active {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    body.page-fade-out {
+      opacity: 0;
+      transition: opacity 350ms ease;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       1B. FULL-SCREEN BORDERLESS INTRO VIDEO OVERLAY
+       ========================================================================== */
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000000;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      opacity: 1;
+      transition: opacity 700ms ease;
+    }
+
+    #introOverlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    html.skip-intro #introOverlay {
+      display: none !important;
+    }
+
+    #introOverlay video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      display: block;
+      margin: 0;
+      padding: 0;
+    }
+
     button {
       font-family: inherit;
       cursor: pointer;
@@ -86,7 +139,14 @@
       align-items: center;
       justify-content: center;
       padding: 88px 4% 48px;
-      animation: fadeInGate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .profile-gate.gate-visible {
+      opacity: 1;
+      pointer-events: auto;
+      animation: fadeInGate 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes fadeInGate {
@@ -211,9 +271,26 @@
       transition: color 0.15s ease;
     }
 
+    .profile-subtitle {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: #6b6b6b;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
     .profile-card:hover .profile-name,
     .profile-card:focus-visible .profile-name {
       color: var(--text-primary);
+    }
+
+    .profile-card:hover .profile-subtitle,
+    .profile-card:focus-visible .profile-subtitle {
+      color: #9e9e9e;
     }
 
     .profile-lock-icon {
@@ -762,8 +839,28 @@
       }
     }
   </style>
+  <script>
+    if (new URLSearchParams(window.location.search).get('skipIntro') === '1') {
+      document.documentElement.classList.add('skip-intro');
+    }
+  </script>
 </head>
-<body>
+<body class="intro-active">
+  <!-- ======================================================================
+       FULL-SCREEN BORDERLESS INTRO VIDEO OVERLAY
+       ====================================================================== -->
+  <div id="introOverlay" aria-hidden="true">
+    <video
+      id="introVideo"
+      src="/assets/Netflix%20New%20Logo%20Animation%202019_4K_upscaled.mp4"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+      disablepictureinpicture
+    ></video>
+  </div>
+
   <!-- ======================================================================
        TOP HEADER BAR WITH CUSTOM LOGO SLOT
        ====================================================================== -->
@@ -885,34 +982,63 @@
     </div>
   </section>
 
+  <script src="/assets/birthday-config.js"></script>
   <script>
     /* ==========================================================================
        1. PROFILE DATA, PRESET COLORS & LOCALSTORAGE PERSISTENCE
        ========================================================================== */
-    const STORAGE_KEY = 'nf_profiles_v1';
+    const CFG = window.BIRTHDAY_CONFIG || {};
+    const STORAGE_KEY = CFG.storageKey || 'nf_profiles_v2_bday';
 
-    const AVATAR_THEMES = [
-      { id: 'blue',   bg1: '#0071eb', bg2: '#00b4d8' },
-      { id: 'red',    bg1: '#b81d24', bg2: '#e50914' },
-      { id: 'gold',   bg1: '#d97706', bg2: '#facc15' },
-      { id: 'teal',   bg1: '#0d9488', bg2: '#2dd4bf' },
-      { id: 'purple', bg1: '#6d28d9', bg2: '#a855f7' },
-      { id: 'slate',  bg1: '#334155', bg2: '#64748b' }
-    ];
+    const AVATAR_THEMES = Array.isArray(CFG.avatarThemes) && CFG.avatarThemes.length
+      ? CFG.avatarThemes
+      : [
+          { id: 'red',    bg1: '#b81d24', bg2: '#e50914' },
+          { id: 'blue',   bg1: '#0071eb', bg2: '#00b4d8' },
+          { id: 'gold',   bg1: '#d97706', bg2: '#facc15' },
+          { id: 'purple', bg1: '#6d28d9', bg2: '#a855f7' },
+          { id: 'teal',   bg1: '#0d9488', bg2: '#2dd4bf' },
+          { id: 'slate',  bg1: '#334155', bg2: '#64748b' }
+        ];
 
-    const DEFAULT_PROFILES = [
-      { id: 'p1', name: 'Boobesh', pin: '1234', themeId: 'blue', isKids: false },
-      { id: 'p2', name: 'Alex',    pin: '2580', themeId: 'red',  isKids: false },
-      { id: 'p3', name: 'Maya',    pin: '0000', themeId: 'gold', isKids: false },
-      { id: 'p4', name: 'Kids',    pin: '4321', themeId: 'teal', isKids: true  }
-    ];
+    const DEFAULT_PROFILES = Array.isArray(CFG.profiles) && CFG.profiles.length
+      ? CFG.profiles.map((p) => ({
+          id: p.id,
+          name: p.name,
+          pin: p.pin,
+          themeId: p.themeId || p.theme || 'red',
+          subtitle: p.subtitle || '',
+          route: p.route || `/home?profile=${encodeURIComponent(p.id)}`,
+          isKids: Boolean(p.isKids)
+        }))
+      : [
+          { id: 'p1', name: 'Birthday Star', pin: '1234', themeId: 'red',    subtitle: 'Main Premiere',         route: '/home?profile=p1', isKids: false },
+          { id: 'p2', name: 'Memories',      pin: '2580', themeId: 'blue',   subtitle: 'Seasons & Episodes',    route: '/memories',        isKids: false },
+          { id: 'p3', name: 'Squad Wishes',  pin: '0000', themeId: 'gold',   subtitle: 'Cast & Crew Notes',     route: '/wishes',          isKids: false },
+          { id: 'p4', name: 'Secret Vault',  pin: '4321', themeId: 'purple', subtitle: 'Post-Credits Surprise', route: '/secret',          isKids: false }
+        ];
+
+    // Render custom wordmark inside header #custom-logo slot
+    if (typeof CFG.renderLogo === 'function') {
+      CFG.renderLogo(document.getElementById('custom-logo'));
+    }
+    if (CFG.logoText) {
+      document.title = `${CFG.logoText} — Who's watching?`;
+    }
 
     function loadProfiles() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_PROFILES);
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length === 4) return parsed;
+        if (Array.isArray(parsed) && parsed.length === 4) {
+          // Ensure route and subtitle stay hydrated from config defaults
+          return parsed.map((saved, i) => ({
+            ...DEFAULT_PROFILES[i],
+            ...saved,
+            route: DEFAULT_PROFILES[i].route
+          }));
+        }
       } catch (e) {
         // Fallback to defaults if storage is unavailable
       }
@@ -1049,7 +1175,8 @@
               </div>
             </div>
           </div>
-          <span class="profile-name">${profile.name}</span>
+          <span class="profile-name"></span>
+          ${profile.subtitle ? '<span class="profile-subtitle"></span>' : ''}
           <span class="profile-lock-icon" title="PIN Lock Active">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="11" width="16" height="10" rx="2"></rect>
@@ -1057,6 +1184,10 @@
             </svg>
           </span>
         `;
+        card.querySelector('.profile-name').textContent = profile.name;
+        if (profile.subtitle) {
+          card.querySelector('.profile-subtitle').textContent = profile.subtitle;
+        }
 
         const handleSelect = () => {
           if (state.manageMode) {
@@ -1331,8 +1462,18 @@
     });
 
     /* ==========================================================================
-       7. UNLOCK TRANSITION & WELCOME SCREEN
+       7. UNLOCK TRANSITION, PROFILE ROUTING & INTRO OVERLAY CONTROLLER
        ========================================================================== */
+    const PROFILE_ROUTES = DEFAULT_PROFILES.reduce((acc, p) => {
+      acc[p.id] = p.route;
+      return acc;
+    }, {
+      p1: '/home?profile=p1',
+      p2: '/memories',
+      p3: '/wishes',
+      p4: '/secret'
+    });
+
     const unlockScreen = document.getElementById('unlockScreen');
     const unlockAvatarWrap = document.getElementById('unlockAvatarWrap');
     const unlockSpinner = document.getElementById('unlockSpinner');
@@ -1345,10 +1486,35 @@
       welcomePanel.classList.remove('visible');
       unlockScreen.classList.add('active');
 
+      const theme = getTheme(profile.themeId);
+      const activeProfilePayload = {
+        id: profile.id,
+        name: profile.name,
+        subtitle: profile.subtitle || '',
+        route: profile.route || PROFILE_ROUTES[profile.id] || `/home?profile=${encodeURIComponent(profile.id)}`,
+        isKids: Boolean(profile.isKids),
+        theme: {
+          id: theme.id,
+          bg1: theme.bg1,
+          bg2: theme.bg2,
+          gradient: `linear-gradient(135deg, ${theme.bg1} 0%, ${theme.bg2} 100%)`
+        },
+        avatar: renderAvatarSVG(profile, 'nav')
+      };
+
+      try {
+        sessionStorage.setItem('nf_active_profile', JSON.stringify(activeProfilePayload));
+      } catch (e) {
+        // Ignore sessionStorage errors
+      }
+
+      const targetRoute = profile.route || PROFILE_ROUTES[profile.id] || `/home?profile=${encodeURIComponent(profile.id)}`;
+
       setTimeout(() => {
-        unlockSpinner.style.display = 'none';
-        welcomeTitle.textContent = `Welcome back, ${profile.name}`;
-        welcomePanel.classList.add('visible');
+        document.body.classList.add('page-fade-out');
+        setTimeout(() => {
+          window.location.href = targetRoute;
+        }, 350);
       }, 1100);
     }
 
@@ -1356,8 +1522,98 @@
       unlockScreen.classList.remove('active');
     });
 
+    /* ==========================================================================
+       8. FULL-SCREEN INTRO VIDEO ORCHESTRATION
+       ========================================================================== */
+    const introOverlay = document.getElementById('introOverlay');
+    const introVideo = document.getElementById('introVideo');
+    let introFinished = false;
+
+    function revealProfileGate() {
+      document.body.classList.remove('intro-active');
+      profileGate.classList.add('gate-visible');
+    }
+
+    function finishIntro() {
+      if (introFinished) return;
+      introFinished = true;
+
+      if (introOverlay) {
+        introOverlay.classList.add('fade-out');
+        setTimeout(() => {
+          if (introVideo) {
+            introVideo.pause();
+            introVideo.removeAttribute('src');
+            introVideo.load();
+          }
+          if (introOverlay.parentNode) {
+            introOverlay.remove();
+          }
+          revealProfileGate();
+        }, 700);
+      } else {
+        revealProfileGate();
+      }
+    }
+
+    function initIntroFlow() {
+      const params = new URLSearchParams(window.location.search);
+      const shouldSkipIntro = params.get('skipIntro') === '1';
+
+      if (shouldSkipIntro) {
+        introFinished = true;
+        if (introVideo) {
+          introVideo.pause();
+          introVideo.removeAttribute('src');
+          introVideo.load();
+        }
+        if (introOverlay && introOverlay.parentNode) {
+          introOverlay.remove();
+        }
+        revealProfileGate();
+        return;
+      }
+
+      if (!introVideo) {
+        finishIntro();
+        return;
+      }
+
+      introVideo.addEventListener('ended', finishIntro, { once: true });
+      introVideo.addEventListener('error', finishIntro, { once: true });
+
+      // Attempt unmuted playback first; if browser autoplay policy blocks it,
+      // immediately fall back to muted playback so the intro never stalls.
+      const playMutedFallback = () => {
+        introVideo.muted = true;
+        const mutedAttempt = introVideo.play();
+        if (mutedAttempt && typeof mutedAttempt.catch === 'function') {
+          mutedAttempt.catch(() => {
+            finishIntro();
+          });
+        }
+      };
+
+      introVideo.muted = false;
+      const playAttempt = introVideo.play();
+      if (playAttempt && typeof playAttempt.then === 'function') {
+        playAttempt
+          .then(() => {
+            if (introVideo.paused) {
+              playMutedFallback();
+            }
+          })
+          .catch(() => {
+            playMutedFallback();
+          });
+      } else if (introVideo.paused) {
+        playMutedFallback();
+      }
+    }
+
     // Initial render
     renderProfiles();
+    initIntroFlow();
   </script>
 </body>
 </html>

@@ -46,6 +46,18 @@
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       line-height: 1.4;
+      animation: pageFadeIn 0.35s ease;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    body.page-fade-out {
+      opacity: 0;
+      transition: opacity 250ms ease;
+      pointer-events: none;
     }
 
     button {
@@ -366,6 +378,42 @@
       justify-content: center;
       overflow: hidden;
       position: relative;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar svg,
+    .profile-mini svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .profile-avatar .kids-pill,
+    .profile-mini .kids-pill {
+      display: none;
+    }
+
+    .profile-active-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e5e5e5;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .profile-option-lock {
+      margin-left: auto;
+      color: #808080;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .profile-option.is-current {
+      color: #ffffff;
+      font-weight: 600;
     }
 
     .profile-caret {
@@ -1506,6 +1554,9 @@
       .more-like-grid {
         grid-template-columns: 1fr;
       }
+      .profile-active-name {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -1600,59 +1651,46 @@
             <path d="M7.5 15.5C9.2 17.5 14.8 17.5 16.5 15.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </div>
+        <span class="profile-active-name" id="activeProfileName"></span>
         <svg class="profile-caret" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
           <path d="M7 10l5 5 5-5z"/>
         </svg>
 
         <div class="dropdown-panel profile-dropdown" id="profileDropdown">
-          <div class="profile-option" data-profile="Alex" data-bg="linear-gradient(135deg, #0071eb 0%, #00c6ff 100%)">
-            <div class="profile-mini" style="background: linear-gradient(135deg, #0071eb 0%, #00c6ff 100%);">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="10" r="2" fill="#fff"/><circle cx="16" cy="10" r="2" fill="#fff"/><path d="M8 16c2 2 6 2 8 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-            </div>
-            <span>Alex</span>
-          </div>
-          <div class="profile-option" data-profile="Maya" data-bg="linear-gradient(135deg, #e50914 0%, #ff6b6b 100%)">
-            <div class="profile-mini" style="background: linear-gradient(135deg, #e50914 0%, #ff6b6b 100%);">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="10" r="2" fill="#fff"/><circle cx="16" cy="10" r="2" fill="#fff"/><path d="M8 16c2 2 6 2 8 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-            </div>
-            <span>Maya</span>
-          </div>
-          <div class="profile-option" data-profile="Kids" data-bg="linear-gradient(135deg, #f59e0b 0%, #facc15 100%)">
-            <div class="profile-mini" style="background: linear-gradient(135deg, #f59e0b 0%, #facc15 100%); font-size: 9px; font-weight: 800; color: #000;">KIDS</div>
-            <span>Kids</span>
-          </div>
+          <div id="profileDropdownList"></div>
           <div class="dropdown-divider"></div>
-          <a href="#" class="profile-option" id="manageProfilesLink">Manage Profiles</a>
+          <a href="/?skipIntro=1" class="profile-option" id="manageProfilesLink">Manage Profiles</a>
           <a href="#" class="profile-option" id="accountLink">Account</a>
           <a href="#" class="profile-option" id="helpCenterLink">Help Centre</a>
           <div class="dropdown-divider"></div>
-          <a href="#" class="profile-footer-link" id="signOutLink">Sign out</a>
+          <a href="/?skipIntro=1" class="profile-footer-link" id="signOutLink">Sign out</a>
         </div>
       </div>
     </div>
   </header>
 
   <!-- ======================================================================
-       HERO BILLBOARD BANNER
+       HERO BILLBOARD BANNER (BIRTHDAY EDITION PREMIERE)
        ====================================================================== -->
   <section class="hero" id="heroSection">
     <img
       class="hero-bg"
-      src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=85"
-      alt="Eclipse Protocol"
-      onerror="this.src='https://placehold.co/1920x1080/141414/ffffff?text=Eclipse+Protocol'"
+      id="heroBgImg"
+      src="/src/assets/images/birthday_hero_backdrop_1797237002448.jpg"
+      alt="Birthday Premiere"
+      referrerpolicy="no-referrer"
     />
     <div class="hero-vignette-left"></div>
     <div class="hero-vignette-bottom"></div>
 
     <div class="hero-content">
       <div class="hero-top10-row">
-        <div class="top10-badge"><span>TOP</span><span>10</span></div>
-        <span class="hero-rank-label">#1 in TV Shows Today</span>
+        <span style="color: var(--accent-red); font-weight: 900; font-size: 13px; letter-spacing: 2.2px; text-transform: uppercase;">ORIGINAL</span>
+        <span class="hero-rank-label" id="heroBadgeLabel" style="font-size: 14px; font-weight: 600; color: #e5e5e5; letter-spacing: 1.4px; text-transform: uppercase;">LIMITED SERIES &bull; SEASON 21</span>
       </div>
-      <h1 class="hero-title">ECLIPSE PROTOCOL</h1>
-      <p class="hero-synopsis">
-        When an orbital telemetry blackout plunges three continents into silence, a disgraced cryptographer uncovers a rogue signal hidden inside the city's subterranean power grid.
+      <h1 class="hero-title" id="heroTitle">HAPPY BIRTHDAY, BESTIE</h1>
+      <p class="hero-synopsis" id="heroSynopsis">
+        Twenty-one seasons of unfiltered laughter, spontaneous midnight runs, and unforgettable plot twists. Press play for the birthday premiere, or open More Info to read your personal letter.
       </p>
       <div class="hero-actions">
         <button class="btn-play" id="heroPlayBtn">
@@ -1680,7 +1718,7 @@
           <line x1="17" y1="9" x2="23" y2="15"></line>
         </svg>
       </button>
-      <div class="hero-maturity">U/A 16+</div>
+      <div class="hero-maturity" id="heroMaturity">VIP 21+</div>
     </div>
   </section>
 
@@ -1859,25 +1897,66 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
 
+  <script src="/assets/birthday-config.js"></script>
   <script>
     /* ==========================================================================
-       1. CATALOG DATA (High-Resolution Unsplash Photography + Rich Metadata)
+       0. BIRTHDAY EDITION BRANDING & HERO HYDRATION
+       ========================================================================== */
+    const BDAY = window.BIRTHDAY_CONFIG || {};
+    const BDAY_FRIEND = BDAY.friendName || 'BESTIE';
+    const BDAY_AGE = BDAY.turningAge || '21';
+    const BDAY_HERO = BDAY.hero || {};
+
+    if (typeof BDAY.renderLogo === 'function') {
+      BDAY.renderLogo(document.getElementById('custom-logo'));
+    }
+    if (BDAY.logoText) {
+      document.title = `${BDAY.logoText} — Happy Birthday, ${BDAY_FRIEND}`;
+    }
+
+    (function hydrateBirthdayHero() {
+      const heroBg = document.getElementById('heroBgImg');
+      const heroBadge = document.getElementById('heroBadgeLabel');
+      const heroTitle = document.getElementById('heroTitle');
+      const heroSynopsis = document.getElementById('heroSynopsis');
+      const heroMaturity = document.getElementById('heroMaturity');
+
+      if (heroBg && BDAY_HERO.backdrop) {
+        heroBg.src = BDAY_HERO.backdrop;
+        heroBg.alt = `Happy Birthday, ${BDAY_FRIEND}`;
+      }
+      if (heroBadge) {
+        heroBadge.textContent = `LIMITED SERIES • SEASON ${BDAY_AGE}`;
+      }
+      if (heroTitle) {
+        heroTitle.textContent = `HAPPY BIRTHDAY, ${BDAY_FRIEND}`;
+      }
+      if (heroSynopsis && BDAY_HERO.synopsis) {
+        heroSynopsis.textContent = BDAY_HERO.synopsis;
+      }
+      if (heroMaturity && BDAY_HERO.maturity) {
+        heroMaturity.textContent = BDAY_HERO.maturity;
+      }
+    })();
+
+    /* ==========================================================================
+       1. CATALOG DATA (Birthday Premiere + Full Streaming Catalog)
        ========================================================================== */
     const CATALOG = {
       'hero-1': {
         id: 'hero-1',
-        title: 'Eclipse Protocol',
+        title: `Happy Birthday, ${BDAY_FRIEND}`,
         type: 'series',
-        year: 2026,
-        match: '98% Match',
-        rating: 'U/A 16+',
-        duration: '2 Seasons',
-        genres: ['Suspenseful', 'Sci-Fi', 'Thriller'],
-        cast: 'Elena Vance, Marcus Thorne, Kenji Sato, Nora Lindqvist',
-        mood: 'Cerebral, Gritty, High-Stakes',
-        synopsis: 'When an orbital telemetry blackout plunges three continents into silence, a disgraced cryptographer uncovers a rogue signal hidden inside the city\'s subterranean power grid.',
-        img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
-        poster: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&h=750&q=80'
+        year: BDAY_HERO.year || 2026,
+        match: BDAY_HERO.match || '100% Match',
+        rating: BDAY_HERO.maturity || `VIP ${BDAY_AGE}+`,
+        duration: BDAY_HERO.duration || `Season ${BDAY_AGE}`,
+        genres: BDAY_HERO.genres || ['Birthday Special', 'Limited Series', 'Heartfelt'],
+        cast: BDAY_HERO.cast || `${BDAY_FRIEND}, Maya, Alex, Priya, Sam, Jordan`,
+        mood: BDAY_HERO.mood || 'Iconic, Warm, Unforgettable',
+        synopsis: BDAY_HERO.birthdayLetter || BDAY_HERO.synopsis || `Celebrating Season ${BDAY_AGE} of ${BDAY_FRIEND}!`,
+        img: BDAY_HERO.backdrop || '/src/assets/images/birthday_hero_backdrop_1797237002448.jpg',
+        poster: BDAY_HERO.backdrop || '/src/assets/images/birthday_hero_backdrop_1797237002448.jpg'
       },
       'cw-1': {
         id: 'cw-1',
@@ -2761,6 +2840,219 @@
       });
     });
 
+    // Profile Context & Switcher Loop
+    const PROFILE_STORAGE_KEY = BDAY.storageKey || 'nf_profiles_v2_bday';
+    const PROFILE_THEMES = Array.isArray(BDAY.avatarThemes) && BDAY.avatarThemes.length
+      ? BDAY.avatarThemes
+      : [
+          { id: 'red',    bg1: '#b81d24', bg2: '#e50914' },
+          { id: 'blue',   bg1: '#0071eb', bg2: '#00b4d8' },
+          { id: 'gold',   bg1: '#d97706', bg2: '#facc15' },
+          { id: 'purple', bg1: '#6d28d9', bg2: '#a855f7' },
+          { id: 'teal',   bg1: '#0d9488', bg2: '#2dd4bf' },
+          { id: 'slate',  bg1: '#334155', bg2: '#64748b' }
+        ];
+    const FALLBACK_PROFILES = Array.isArray(BDAY.profiles) && BDAY.profiles.length
+      ? BDAY.profiles.map((p) => ({
+          id: p.id,
+          name: p.name,
+          themeId: p.themeId || p.theme || 'red',
+          isKids: Boolean(p.isKids)
+        }))
+      : [
+          { id: 'p1', name: 'Birthday Star', themeId: 'red',    isKids: false },
+          { id: 'p2', name: 'Memories',      themeId: 'blue',   isKids: false },
+          { id: 'p3', name: 'Squad Wishes',  themeId: 'gold',   isKids: false },
+          { id: 'p4', name: 'Secret Vault',  themeId: 'purple', isKids: false }
+        ];
+
+    function getProfileTheme(themeId) {
+      return PROFILE_THEMES.find((t) => t.id === themeId) || PROFILE_THEMES[0];
+    }
+
+    function buildProfileAvatarSVG(profile, uidSuffix) {
+      const theme = profile.theme && profile.theme.bg1
+        ? profile.theme
+        : getProfileTheme(profile.themeId);
+      const gradId = `home_grad_${profile.id}_${uidSuffix}`;
+      return `
+        <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${theme.bg1}" />
+              <stop offset="100%" stop-color="${theme.bg2}" />
+            </linearGradient>
+          </defs>
+          <rect width="160" height="160" fill="url(#${gradId})" />
+          <circle cx="52" cy="64" r="10.5" fill="#ffffff" />
+          <circle cx="108" cy="64" r="10.5" fill="#ffffff" />
+          <path d="M44 98 C58 124, 102 124, 116 98" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    function loadStoredProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        // Fallback to defaults
+      }
+      return FALLBACK_PROFILES;
+    }
+
+    function navigateToProfileGate(clearSession = false) {
+      if (clearSession) {
+        try {
+          sessionStorage.removeItem('nf_active_profile');
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+      document.body.classList.add('page-fade-out');
+      setTimeout(() => {
+        window.location.href = '/?skipIntro=1';
+      }, 250);
+    }
+
+    function resolveActiveProfile(allProfiles) {
+      const params = new URLSearchParams(window.location.search);
+      const queryProfileId = params.get('profile');
+
+      let sessionProfile = null;
+      try {
+        const rawSession = sessionStorage.getItem('nf_active_profile');
+        if (rawSession) sessionProfile = JSON.parse(rawSession);
+      } catch (e) {
+        sessionProfile = null;
+      }
+
+      let resolved = null;
+
+      if (queryProfileId) {
+        if (sessionProfile && sessionProfile.id === queryProfileId) {
+          resolved = sessionProfile;
+        } else {
+          const match = allProfiles.find((p) => p.id === queryProfileId);
+          if (match) {
+            const theme = getProfileTheme(match.themeId);
+            resolved = {
+              id: match.id,
+              name: match.name,
+              isKids: Boolean(match.isKids),
+              theme: {
+                id: theme.id,
+                bg1: theme.bg1,
+                bg2: theme.bg2,
+                gradient: `linear-gradient(135deg, ${theme.bg1} 0%, ${theme.bg2} 100%)`
+              },
+              avatar: buildProfileAvatarSVG(match, 'active')
+            };
+          }
+        }
+      }
+
+      if (!resolved && sessionProfile && sessionProfile.id) {
+        resolved = sessionProfile;
+      }
+
+      if (!resolved) {
+        const fallback = allProfiles[0] || FALLBACK_PROFILES[0];
+        const theme = getProfileTheme(fallback.themeId);
+        resolved = {
+          id: fallback.id,
+          name: fallback.name,
+          isKids: Boolean(fallback.isKids),
+          theme: {
+            id: theme.id,
+            bg1: theme.bg1,
+            bg2: theme.bg2,
+            gradient: `linear-gradient(135deg, ${theme.bg1} 0%, ${theme.bg2} 100%)`
+          },
+          avatar: buildProfileAvatarSVG(fallback, 'active')
+        };
+      }
+
+      try {
+        sessionStorage.setItem('nf_active_profile', JSON.stringify(resolved));
+      } catch (e) {
+        // Ignore storage errors
+      }
+
+      return resolved;
+    }
+
+    function initProfileContext() {
+      const allProfiles = loadStoredProfiles();
+      const activeProfile = resolveActiveProfile(allProfiles);
+
+      const activeAvatarEl = document.getElementById('activeProfileAvatar');
+      const activeNameEl = document.getElementById('activeProfileName');
+      const dropdownListEl = document.getElementById('profileDropdownList');
+
+      if (activeProfile.theme && activeProfile.theme.gradient) {
+        activeAvatarEl.style.background = activeProfile.theme.gradient;
+      }
+      activeAvatarEl.innerHTML = activeProfile.avatar || buildProfileAvatarSVG(activeProfile, 'nav');
+      activeAvatarEl.title = activeProfile.name;
+      activeNameEl.textContent = activeProfile.name;
+
+      // Render all profiles in the switcher dropdown
+      dropdownListEl.innerHTML = '';
+      allProfiles.forEach((profile) => {
+        const isCurrent = profile.id === activeProfile.id;
+        const theme = getProfileTheme(profile.themeId);
+        const opt = document.createElement('div');
+        opt.className = `profile-option${isCurrent ? ' is-current' : ''}`;
+        opt.dataset.profileId = profile.id;
+        opt.innerHTML = `
+          <div class="profile-mini" style="background: linear-gradient(135deg, ${theme.bg1} 0%, ${theme.bg2} 100%); overflow: hidden;">
+            ${buildProfileAvatarSVG(profile, 'dd')}
+          </div>
+          <span class="profile-option-name"></span>
+          ${!isCurrent ? `
+            <span class="profile-option-lock" title="PIN Required">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+            </span>
+          ` : ''}
+        `;
+        opt.querySelector('.profile-option-name').textContent = profile.name;
+
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isCurrent) {
+            profileDropdown.classList.remove('open');
+            profileWrapper.classList.remove('open');
+            return;
+          }
+          navigateToProfileGate(false);
+        });
+
+        dropdownListEl.appendChild(opt);
+      });
+
+      document.getElementById('manageProfilesLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        navigateToProfileGate(false);
+      });
+
+      document.getElementById('signOutLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        navigateToProfileGate(true);
+      });
+
+      // Show subtle welcome toast after page settles
+      setTimeout(() => {
+        showToast(`Welcome, ${activeProfile.name}!`);
+      }, 280);
+    }
+
     // Profile Switcher Dropdown
     const profileWrapper = document.getElementById('profileWrapper');
     const profileDropdown = document.getElementById('profileDropdown');
@@ -2769,15 +3061,6 @@
       const isOpen = profileDropdown.classList.toggle('open');
       profileWrapper.classList.toggle('open', isOpen);
       notifDropdown.classList.remove('open');
-    });
-
-    document.querySelectorAll('.profile-option[data-profile]').forEach((opt) => {
-      opt.addEventListener('click', () => {
-        const name = opt.dataset.profile;
-        const bg = opt.dataset.bg;
-        document.getElementById('activeProfileAvatar').style.background = bg;
-        showToast(`Switched profile to ${name}`);
-      });
     });
 
     // Service Code Button
@@ -2804,6 +3087,7 @@
     });
 
     // Initial Render
+    initProfileContext();
     renderRows();
   </script>
 </body>
