@@ -765,12 +765,14 @@
           dom.mainVideo.muted = true;
           renderMuteIcon(true);
           dom.mainVideo.play().catch(() => {});
-          window.showNetflixToast?.({
-            type: 'info',
-            title: 'Tap Video or Speaker for Sound',
-            subtitle: 'Browser muted playback automatically',
-            duration: 2800
-          });
+          const unmuteOnce = () => {
+            if (!state.open || state.mode !== 'main') return;
+            dom.mainVideo.muted = false;
+            dom.mainVideo.volume = 1;
+            renderMuteIcon(false);
+          };
+          window.addEventListener('pointerdown', unmuteOnce, { once: true, capture: true });
+          window.addEventListener('keydown', unmuteOnce, { once: true, capture: true });
         }
       });
     }

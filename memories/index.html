@@ -11,6 +11,12 @@
   <meta property="og:description" content="Relive the best episodes and memories together in a custom Netflix-style archive." />
   <meta property="og:image" content="/src/assets/images/memory_roadtrip_1797237004262.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Netflix JVN" />
+  <link rel="manifest" href="/site.webmanifest" />
   <style>
     /* ==========================================================================
        1. EXACT NETFLIX DESIGN TOKENS & RESET
@@ -1038,7 +1044,6 @@
         <div class="active-avatar" id="activeAvatar"></div>
         <span class="active-name" id="activeName">Memories</span>
       </div>
-      <button class="nav-sound-btn" id="navSoundBtn" type="button" aria-label="Toggle UI sounds"></button>
       <button class="switch-btn" id="switchProfileBtn" type="button">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M16 3h5v5"></path>
@@ -1066,7 +1071,6 @@
       id="heroTrailerVideo"
       autoplay
       loop
-      muted
       playsinline
       preload="metadata"
     ></video>
@@ -1102,13 +1106,6 @@
       </div>
 
       <div class="profile-hero-right">
-        <button class="hero-mute-btn" id="heroMuteBtn" type="button" aria-label="Toggle trailer sound">
-          <svg id="heroMuteIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
         <div class="hero-maturity-tag" id="heroMaturityTag">ARCHIVE HD</div>
       </div>
     </div>
@@ -1176,7 +1173,6 @@
   <script>
     const CFG = window.BIRTHDAY_CONFIG || {};
     const SFX = window.SoundFX || { hover() {}, click() {}, bindMuteButton() {} };
-    SFX.bindMuteButton(document.getElementById('navSoundBtn'));
     const friendName = CFG.friendName || 'BESTIE';
     const turningAge = CFG.turningAge || '21';
     const allMemories = Array.isArray(CFG.memories) ? CFG.memories : [];
@@ -1189,8 +1185,6 @@
       const heroMaturity = document.getElementById('heroMaturityTag');
       const heroBackdrop = document.getElementById('heroBackdropImg');
       const trailerVideo = document.getElementById('heroTrailerVideo');
-      const muteBtn = document.getElementById('heroMuteBtn');
-      const muteIcon = document.getElementById('heroMuteIcon');
       const playBtn = document.getElementById('heroPlayFeatureBtn');
       const browseBtn = document.getElementById('heroBrowseEpisodesBtn');
 
@@ -1201,14 +1195,31 @@
       if (heroMaturity) heroMaturity.textContent = `S${turningAge} HD`;
 
       let trailerReady = false;
-      let trailerMuted = true;
       const trailerSrc = (p2Config.heroTrailerSrc || '').trim();
       if (trailerVideo && trailerSrc) {
-        trailerVideo.muted = true;
+        const startTrailer = () => {
+          trailerVideo.muted = false;
+          trailerVideo.volume = 1;
+          const p = trailerVideo.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              trailerVideo.muted = true;
+              trailerVideo.play().catch(() => {});
+              const unmuteOnce = () => {
+                if (!trailerReady || trailerVideo.paused) return;
+                trailerVideo.muted = false;
+                trailerVideo.volume = 1;
+                trailerVideo.play().catch(() => {});
+              };
+              window.addEventListener('pointerdown', unmuteOnce, { once: true, capture: true });
+              window.addEventListener('keydown', unmuteOnce, { once: true, capture: true });
+            });
+          }
+        };
         trailerVideo.addEventListener('canplay', () => {
           trailerReady = true;
           trailerVideo.classList.add('is-ready');
-          trailerVideo.play().catch(() => {});
+          startTrailer();
         }, { once: true });
         trailerVideo.addEventListener('error', () => {
           trailerReady = false;
@@ -1222,33 +1233,13 @@
         trailerVideo.style.display = 'none';
       }
 
-      if (muteBtn) {
-        muteBtn.addEventListener('mouseenter', () => SFX.hover());
-        muteBtn.addEventListener('click', () => {
-          SFX.click();
-          trailerMuted = !trailerMuted;
-          if (trailerVideo && trailerReady) {
-            trailerVideo.muted = trailerMuted;
-            if (!trailerMuted) trailerVideo.play().catch(() => {});
-          }
-          if (muteIcon) {
-            muteIcon.innerHTML = trailerMuted
-              ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>'
-              : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
-          }
-          window.showNetflixToast?.({
-            type: 'info',
-            title: trailerMuted ? 'Trailer Muted' : 'Trailer Sound On',
-            subtitle: trailerReady ? 'Memory reel preview audio updated' : 'Ready when trailer video is added',
-            duration: 1800
-          });
-        });
-      }
-
       if (playBtn) {
         playBtn.addEventListener('mouseenter', () => SFX.hover());
         playBtn.addEventListener('click', () => {
           SFX.click();
+          if (trailerVideo && trailerReady) {
+            try { trailerVideo.pause(); } catch (_) {}
+          }
           if (window.ProfilePlayer) {
             window.ProfilePlayer.open({
               title: `${friendName}'s Memory Reel`,

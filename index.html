@@ -11,6 +11,12 @@
   <meta property="og:description" content="Choose your profile and enter your PIN to unlock the birthday premiere, memories, wishes, and secret vault." />
   <meta property="og:image" content="/src/assets/images/birthday_hero_backdrop_1797237002448.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Netflix JVN" />
+  <link rel="manifest" href="/site.webmanifest" />
   <style>
     /* ==========================================================================
        1. EXACT NETFLIX DESIGN TOKENS & RESET
@@ -55,40 +61,94 @@
       pointer-events: none;
     }
 
-    .intro-sound-pill {
+    .manage-locked-backdrop {
       position: fixed;
-      right: 24px;
-      bottom: 24px;
-      z-index: 10000;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: rgba(18, 18, 22, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      inset: 0;
+      background: rgba(8, 8, 12, 0.8);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.2px;
-      cursor: pointer;
+      z-index: 320;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
       opacity: 0;
-      transform: translateY(8px);
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 280ms ease, transform 280ms ease, background-color 180ms ease, border-color 180ms ease;
+      transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), visibility 240ms ease;
     }
 
-    .intro-sound-pill.visible {
+    .manage-locked-backdrop.open {
       opacity: 1;
-      transform: translateY(0);
+      visibility: visible;
       pointer-events: auto;
     }
 
-    .intro-sound-pill:hover {
-      background: rgba(229, 9, 20, 0.85);
-      border-color: rgba(255, 255, 255, 0.5);
+    .manage-locked-modal {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(180deg, rgba(28, 28, 34, 0.96) 0%, rgba(16, 16, 20, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 30px 26px 24px;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(229, 9, 20, 0.16);
+      opacity: 0;
+      transform: scale(0.92) translateY(14px);
+      transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .manage-locked-backdrop.open .manage-locked-modal {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .manage-locked-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: rgba(229, 9, 20, 0.16);
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      color: #ff4d57;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(229, 9, 20, 0.25);
+    }
+
+    .manage-locked-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+      margin-bottom: 8px;
+    }
+
+    .manage-locked-sub {
+      font-size: 13.5px;
+      color: #a6a6b2;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+
+    .manage-locked-btn {
+      background: #e50914;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 28px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+      transition: background-color 160ms ease, transform 120ms ease;
+    }
+
+    .manage-locked-btn:hover {
+      background: #f6121d;
+    }
+
+    .manage-locked-btn:active {
+      transform: scale(0.96);
     }
 
     /* ==========================================================================
@@ -1706,19 +1766,6 @@
       preload="auto"
       disablepictureinpicture
     ></video>
-    <button
-      id="introSoundPill"
-      class="intro-sound-pill"
-      type="button"
-      aria-label="Enable intro sound"
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-      </svg>
-      <span>Tap for Sound</span>
-    </button>
   </div>
 
   <!-- ======================================================================
@@ -1737,7 +1784,6 @@
        ====================================================================== -->
   <header class="top-header">
     <div class="logo-slot" id="custom-logo"><!-- INSERT YOUR LOGO HERE --></div>
-    <button class="nav-sound-btn" id="navSoundBtn" type="button" aria-label="Toggle UI sounds"></button>
   </header>
 
   <!-- ======================================================================
@@ -1756,13 +1802,6 @@
        ====================================================================== -->
   <section class="pin-overlay" id="pinOverlay" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="pin-top-controls">
-      <button class="icon-action-btn" id="soundToggleBtn" type="button" title="Toggle Keypad Sound" aria-label="Toggle Keypad Sound">
-        <svg id="soundIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-      </button>
       <button class="icon-action-btn pin-close-btn" id="pinCloseBtn" type="button" aria-label="Close PIN screen">&times;</button>
     </div>
 
@@ -1832,7 +1871,6 @@
             <span class="dino-score-val" id="dinoScoreText">000</span>
             <span class="dino-score-target">/ 300</span>
           </div>
-          <button class="icon-action-btn" id="dinoSoundToggleBtn" type="button" aria-label="Toggle Sound"></button>
           <button class="icon-action-btn pin-close-btn" id="dinoCloseBtn" type="button" aria-label="Close runner challenge">&times;</button>
         </div>
       </div>
@@ -1862,7 +1900,24 @@
   </section>
 
   <!-- ======================================================================
-       EDIT PROFILE MODAL (MANAGE PROFILES MODE)
+       MANAGE PROFILES LOCKED NOTICE MODAL
+       ====================================================================== -->
+  <div class="manage-locked-backdrop" id="manageLockedBackdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="manageLockedTitle">
+    <div class="manage-locked-modal">
+      <div class="manage-locked-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </div>
+      <h2 class="manage-locked-title" id="manageLockedTitle">Only jishnu can Handle it</h2>
+      <p class="manage-locked-sub">Profile options are locked and cannot be edited.</p>
+      <button class="manage-locked-btn" id="manageLockedCloseBtn" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       EDIT PROFILE MODAL (DISABLED — LOCKED TO JISHNU)
        ====================================================================== -->
   <div class="edit-modal-backdrop" id="editModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="edit-modal">
@@ -2014,10 +2069,6 @@
       bindMuteButton() {}
     };
 
-    SFX.bindMuteButton(document.getElementById('navSoundBtn'));
-    SFX.bindMuteButton(document.getElementById('soundToggleBtn'));
-    SFX.bindMuteButton(document.getElementById('dinoSoundToggleBtn'));
-
     // Smooth cursor-following ambient spotlight on desktop pointers
     (function initCursorSpotlight() {
       const spot = document.getElementById('cursorSpotlight');
@@ -2087,26 +2138,38 @@
 
     function mountAvatar(container, profile, uidSuffix = 'av') {
       if (!container) return;
-      const imgSrc = typeof profile.avatarImage === 'string' ? profile.avatarImage.trim() : '';
+      const candidates = typeof CFG.getAvatarCandidates === 'function'
+        ? CFG.getAvatarCandidates(profile)
+        : (typeof profile.avatarImage === 'string' && profile.avatarImage.trim() ? [profile.avatarImage.trim()] : []);
 
       const renderFallback = () => {
         container.innerHTML = renderAvatarSVG(profile, uidSuffix);
       };
 
-      if (!imgSrc) {
+      if (!candidates.length) {
         renderFallback();
         return;
       }
 
       container.innerHTML = '';
       const img = document.createElement('img');
-      img.src = imgSrc;
       img.alt = profile.name || 'Profile avatar';
       img.className = 'avatar-photo';
       img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
-      img.addEventListener('error', () => {
-        renderFallback();
-      }, { once: true });
+
+      let idx = 0;
+      const tryNext = () => {
+        idx += 1;
+        if (idx < candidates.length) {
+          img.src = candidates[idx];
+        } else {
+          img.removeEventListener('error', tryNext);
+          renderFallback();
+        }
+      };
+
+      img.addEventListener('error', tryNext);
+      img.src = candidates[0];
       container.appendChild(img);
 
       if (profile.isKids) {
@@ -2173,11 +2236,7 @@
 
         const handleSelect = () => {
           SFX.click();
-          if (state.manageMode) {
-            openEditModal(profile.id);
-          } else {
-            openPinOverlay(profile.id);
-          }
+          openPinOverlay(profile.id);
         };
 
         card.addEventListener('mouseenter', () => SFX.hover());
@@ -2193,13 +2252,40 @@
       });
     }
 
+    const manageLockedBackdrop = document.getElementById('manageLockedBackdrop');
+    const manageLockedCloseBtn = document.getElementById('manageLockedCloseBtn');
+
+    function openManageLockedModal() {
+      if (!manageLockedBackdrop) return;
+      SFX.pinError();
+      manageLockedBackdrop.classList.add('open');
+      manageLockedBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeManageLockedModal() {
+      if (!manageLockedBackdrop) return;
+      SFX.click();
+      manageLockedBackdrop.classList.remove('open');
+      manageLockedBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
     manageBtn.addEventListener('mouseenter', () => SFX.hover());
     manageBtn.addEventListener('click', () => {
-      SFX.click();
-      state.manageMode = !state.manageMode;
-      profileGate.classList.toggle('manage-mode', state.manageMode);
-      gateHeading.textContent = state.manageMode ? 'Manage Profiles:' : "Who's watching?";
-      manageBtn.textContent = state.manageMode ? 'Done' : 'Manage Profiles';
+      openManageLockedModal();
+    });
+
+    if (manageLockedCloseBtn) {
+      manageLockedCloseBtn.addEventListener('click', closeManageLockedModal);
+    }
+    if (manageLockedBackdrop) {
+      manageLockedBackdrop.addEventListener('click', (e) => {
+        if (e.target === manageLockedBackdrop) closeManageLockedModal();
+      });
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && manageLockedBackdrop && manageLockedBackdrop.classList.contains('open')) {
+        closeManageLockedModal();
+      }
     });
 
     /* ==========================================================================
@@ -3283,7 +3369,11 @@
       mountAvatar(editAvatarPreview, tempProfile, 'edit');
     }
 
-    function openEditModal(profileId) {
+    function openEditModal() {
+      openManageLockedModal();
+    }
+
+    function _legacyOpenEditModalDisabled(profileId) {
       const profile = state.profiles.find((p) => p.id === profileId);
       if (!profile) return;
 
@@ -3426,7 +3516,6 @@
        ========================================================================== */
     const introOverlay = document.getElementById('introOverlay');
     const introVideo = document.getElementById('introVideo');
-    const introSoundPill = document.getElementById('introSoundPill');
     let introFinished = false;
     let gateRevealed = false;
     let cleanupIntroUnmute = null;
@@ -3438,8 +3527,6 @@
       document.body.classList.add('gate-entered');
       profileGate.classList.add('gate-visible');
 
-      // Lock cards into settled state once bubble-in choreography finishes so
-      // later edits in Manage Profiles don't replay the landing bounce.
       setTimeout(() => {
         profileGate.classList.add('gate-settled');
       }, 1250);
@@ -3488,7 +3575,6 @@
         if (introOverlay && introOverlay.parentNode) {
           introOverlay.remove();
         }
-        // Double rAF guarantees initial hidden state paints first, then plays the smooth bubble-in choreography
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             revealProfileGate();
@@ -3512,18 +3598,14 @@
         if (introVideo.paused) {
           introVideo.play().catch(() => {});
         }
-        if (introSoundPill) {
-          introSoundPill.classList.remove('visible');
-        }
         if (typeof cleanupIntroUnmute === 'function') {
           cleanupIntroUnmute();
           cleanupIntroUnmute = null;
         }
       };
 
-      // Attempt unmuted playback first; if browser autoplay policy blocks it
-      // (standard on fresh HTTPS/Vercel domains), immediately fall back to muted
-      // playback and enable instant one-tap unmuting.
+      // Sound is ON by default; if browser autoplay policy blocks unmuted playback on
+      // a fresh visit, keep the intro playing smoothly and unmute on the first gesture without any button.
       const playMutedFallback = () => {
         introVideo.muted = true;
         const mutedAttempt = introVideo.play();
@@ -3532,17 +3614,12 @@
             finishIntro();
           });
         }
-        if (introSoundPill) {
-          introSoundPill.classList.add('visible');
-        }
         const onGesture = () => unlockIntroAudio();
-        if (introOverlay) introOverlay.addEventListener('pointerdown', onGesture, { once: true });
-        if (introSoundPill) introSoundPill.addEventListener('click', onGesture, { once: true });
-        window.addEventListener('keydown', onGesture, { once: true });
+        window.addEventListener('pointerdown', onGesture, { once: true, capture: true });
+        window.addEventListener('keydown', onGesture, { once: true, capture: true });
         cleanupIntroUnmute = () => {
-          if (introOverlay) introOverlay.removeEventListener('pointerdown', onGesture);
-          if (introSoundPill) introSoundPill.removeEventListener('click', onGesture);
-          window.removeEventListener('keydown', onGesture);
+          window.removeEventListener('pointerdown', onGesture, true);
+          window.removeEventListener('keydown', onGesture, true);
         };
       };
 

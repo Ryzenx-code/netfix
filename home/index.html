@@ -11,6 +11,12 @@
   <meta property="og:description" content="Press play for the birthday premiere, explore memories, read wishes from the squad, and unlock the secret vault." />
   <meta property="og:image" content="/src/assets/images/birthday_hero_backdrop_1797237002448.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Netflix JVN" />
+  <link rel="manifest" href="/site.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -1927,9 +1933,6 @@
 
       <a href="#" class="kids-link" id="kidsLink">Kids</a>
 
-      <!-- Shared UI Sound Toggle -->
-      <button class="nav-sound-btn" id="navSoundBtn" type="button" aria-label="Toggle UI sounds"></button>
-
       <!-- Notification Bell -->
       <div class="notif-wrapper">
         <button class="notif-btn" id="notifBtn" aria-label="Notifications">
@@ -2007,7 +2010,6 @@
       id="heroTrailerVideo"
       autoplay
       loop
-      muted
       playsinline
       preload="metadata"
     ></video>
@@ -2042,13 +2044,6 @@
     </div>
 
     <div class="hero-right-controls">
-      <button class="btn-mute" id="muteToggleBtn" aria-label="Toggle Mute">
-        <svg id="muteIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-      </button>
       <div class="hero-maturity" id="heroMaturity">VIP 21+</div>
     </div>
   </section>
@@ -2249,8 +2244,7 @@
        0. BIRTHDAY EDITION BRANDING, SOUND ENGINE & HERO HYDRATION
        ========================================================================== */
     const BDAY = window.BIRTHDAY_CONFIG || {};
-    const SFX = window.SoundFX || { hover() {}, click() {}, bindMuteButton() {} };
-    SFX.bindMuteButton(document.getElementById('navSoundBtn'));
+    const SFX = window.SoundFX || { hover() {}, click() {}, pinError() {}, bindMuteButton() {} };
     const BDAY_FRIEND = BDAY.friendName || 'BESTIE';
     const BDAY_AGE = BDAY.turningAge || '21';
     const BDAY_HERO = BDAY.hero || {};
@@ -2289,14 +2283,32 @@
         heroMaturity.textContent = BDAY_HERO.maturity;
       }
 
-      // Mount looping hero trailer video with graceful fallback if MP4 is not uploaded yet
+      // Mount looping hero trailer video with sound ON by default (silent auto-unmute fallback if browser blocks autoplay)
       const trailerSrc = (P1_PROFILE.heroTrailerSrc || '').trim();
       if (heroTrailerVideo && trailerSrc) {
-        heroTrailerVideo.muted = true;
+        const startTrailerPlayback = () => {
+          heroTrailerVideo.muted = false;
+          heroTrailerVideo.volume = 1;
+          const p = heroTrailerVideo.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              heroTrailerVideo.muted = true;
+              heroTrailerVideo.play().catch(() => {});
+              const unmuteOnGesture = () => {
+                if (!heroTrailerAvailable || playerOverlay.classList.contains('open')) return;
+                heroTrailerVideo.muted = false;
+                heroTrailerVideo.volume = 1;
+                heroTrailerVideo.play().catch(() => {});
+              };
+              window.addEventListener('pointerdown', unmuteOnGesture, { once: true, capture: true });
+              window.addEventListener('keydown', unmuteOnGesture, { once: true, capture: true });
+            });
+          }
+        };
         heroTrailerVideo.addEventListener('canplay', () => {
           heroTrailerAvailable = true;
           heroTrailerVideo.classList.add('is-ready');
-          heroTrailerVideo.play().catch(() => {});
+          startTrailerPlayback();
         }, { once: true });
         heroTrailerVideo.addEventListener('error', () => {
           heroTrailerAvailable = false;
@@ -2704,7 +2716,7 @@
       liked: new Set(['cw-1']),
       activeFilter: 'all',
       searchQuery: '',
-      muted: true,
+      muted: false,
       modalItemId: null,
       playerPlaying: false,
       playerTimer: null,
@@ -3301,16 +3313,18 @@
         if (attempt && typeof attempt.catch === 'function') {
           attempt.catch((err) => {
             if (err && err.name === 'NotAllowedError') {
-              // Autoplay blocked with sound -> retry muted so video plays immediately
+              // Autoplay blocked with sound -> retry muted and unmute silently on next gesture
               state.playerMuted = true;
               updateVolumeUI();
               playerVideo.play().catch(() => {});
-              window.showNetflixToast?.({
-                type: 'info',
-                title: 'Tap Video or Speaker for Sound',
-                subtitle: 'Browser muted playback automatically',
-                duration: 2800
-              });
+              const unmuteOnce = () => {
+                if (!playerOverlay.classList.contains('open')) return;
+                state.playerMuted = false;
+                if (!state.playerVolume || state.playerVolume <= 0) state.playerVolume = 1;
+                updateVolumeUI();
+              };
+              window.addEventListener('pointerdown', unmuteOnce, { once: true, capture: true });
+              window.addEventListener('keydown', unmuteOnce, { once: true, capture: true });
             }
           });
         }
@@ -3422,28 +3436,7 @@
       openModal('hero-1');
     });
 
-    // Hero Mute Toggle
-    document.getElementById('muteToggleBtn').addEventListener('click', () => {
-      SFX.click();
-      state.muted = !state.muted;
-      if (heroTrailerVideo && heroTrailerAvailable) {
-        heroTrailerVideo.muted = state.muted;
-        if (!state.muted) {
-          heroTrailerVideo.play().catch(() => {});
-        }
-      }
-      document.getElementById('muteIcon').innerHTML = state.muted
-        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`
-        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
-      if (typeof window.showNetflixToast === 'function') {
-        window.showNetflixToast({
-          type: 'info',
-          title: state.muted ? 'Trailer Muted' : 'Trailer Sound On',
-          subtitle: heroTrailerAvailable ? 'Hero preview audio updated' : 'Ready when trailer video is added',
-          duration: 1800
-        });
-      }
-    });
+    // Hero sound is ON by default without a dedicated mute toggle button
 
     // Nav Filter Links
     function setActiveFilter(filter) {
@@ -3731,7 +3724,20 @@
 
       document.getElementById('manageProfilesLink').addEventListener('click', (e) => {
         e.preventDefault();
-        navigateToProfileGate(false);
+        e.stopPropagation();
+        profileDropdown.classList.remove('open');
+        profileWrapper.classList.remove('open');
+        if (typeof SFX.pinError === 'function') SFX.pinError();
+        if (typeof window.showNetflixToast === 'function') {
+          window.showNetflixToast({
+            type: 'red',
+            title: 'Only jishnu can Handle it',
+            subtitle: 'Profile options are locked.',
+            duration: 3200
+          });
+        } else {
+          showToast('Only jishnu can Handle it');
+        }
       });
 
       document.getElementById('signOutLink').addEventListener('click', (e) => {

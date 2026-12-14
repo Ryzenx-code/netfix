@@ -31,7 +31,7 @@ window.BIRTHDAY_CONFIG = {
       pinHint: "World's toughest password 🔐😅",
       theme: 'red',
       themeId: 'red',
-      avatarImage: '',
+      avatarImage: '/assets/p1.jpg',
       subtitle: 'Main Premiere',
       route: '/home?profile=p1',
       heroTrailerSrc: '/assets/p1-trailer.mp4',
@@ -45,7 +45,7 @@ window.BIRTHDAY_CONFIG = {
       pinHint: 'Your year of birth 🍼✨',
       theme: 'blue',
       themeId: 'blue',
-      avatarImage: '',
+      avatarImage: '/assets/p2.jpg',
       subtitle: 'Seasons & Episodes',
       route: '/memories',
       heroTrailerSrc: '/assets/p2-trailer.mp4',
@@ -59,7 +59,7 @@ window.BIRTHDAY_CONFIG = {
       pinHint: 'DOB of yours DDMM 🎂🎈',
       theme: 'gold',
       themeId: 'gold',
-      avatarImage: '',
+      avatarImage: '/assets/p3.jpg',
       subtitle: 'Cast & Crew Notes',
       route: '/wishes',
       heroTrailerSrc: '/assets/p3-trailer.mp4',
@@ -73,7 +73,7 @@ window.BIRTHDAY_CONFIG = {
       pinHint: 'My DOB DDMM 🤫📅',
       theme: 'purple',
       themeId: 'purple',
-      avatarImage: '',
+      avatarImage: '/assets/p4.jpg',
       subtitle: 'Post-Credits Surprise',
       route: '/secret',
       heroTrailerSrc: '/assets/p4-trailer.mp4',
@@ -313,29 +313,71 @@ window.BIRTHDAY_CONFIG = {
     `;
   },
 
-  /* Helper: Render circular profile photo with automatic SVG fallback */
-  renderAvatar(container, profile, uidSuffix = 'av') {
-    if (!container || !profile) return;
+  /* Helper: Build ordered candidate image URLs so .jpg / .jpeg / .png / .webp all work automatically */
+  getAvatarCandidates(profile) {
+    if (!profile) return [];
     const configMatch = Array.isArray(this.profiles)
       ? this.profiles.find((p) => p.id === profile.id)
       : null;
-    const rawSrc = (profile.avatarImage || (configMatch && configMatch.avatarImage) || '').trim();
+    const list = [];
+    const add = (url) => {
+      const clean = typeof url === 'string' ? url.trim() : '';
+      if (clean && !list.includes(clean)) list.push(clean);
+    };
+
+    const primary = (profile.avatarImage || (configMatch && configMatch.avatarImage) || '').trim();
+    if (primary) {
+      add(primary);
+      const base = primary.replace(/\.(jpe?g|png|webp|avif)$/i, '');
+      if (base !== primary) {
+        ['.jpg', '.jpeg', '.png', '.webp'].forEach((ext) => add(base + ext));
+      }
+    }
+
+    if (profile.id) {
+      const id = String(profile.id);
+      ['.jpg', '.jpeg', '.png', '.webp'].forEach((ext) => add(`/assets/${id}${ext}`));
+      const numMatch = id.match(/^p(\d+)$/i);
+      if (numMatch) {
+        const n = numMatch[1];
+        ['.jpg', '.jpeg', '.png', '.webp'].forEach((ext) => add(`/assets/profile${n}${ext}`));
+      }
+    }
+    return list;
+  },
+
+  /* Helper: Render circular profile photo with automatic multi-format & SVG fallback */
+  renderAvatar(container, profile, uidSuffix = 'av') {
+    if (!container || !profile) return;
+    const candidates = this.getAvatarCandidates(profile);
 
     const renderFallback = () => {
       container.innerHTML = this.renderAvatarSVG(profile, uidSuffix);
     };
 
-    if (!rawSrc) {
+    if (!candidates.length) {
       renderFallback();
       return;
     }
 
     container.innerHTML = '';
     const img = document.createElement('img');
-    img.src = rawSrc;
     img.alt = profile.name || 'Profile avatar';
     img.style.cssText = 'width:100%; height:100%; object-fit:cover; display:block;';
-    img.addEventListener('error', renderFallback, { once: true });
+
+    let idx = 0;
+    const tryNext = () => {
+      idx += 1;
+      if (idx < candidates.length) {
+        img.src = candidates[idx];
+      } else {
+        img.removeEventListener('error', tryNext);
+        renderFallback();
+      }
+    };
+
+    img.addEventListener('error', tryNext);
+    img.src = candidates[0];
     container.appendChild(img);
   }
 };

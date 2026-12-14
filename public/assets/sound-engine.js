@@ -12,10 +12,8 @@
   const listeners = new Set();
 
   try {
-    muted = localStorage.getItem(MUTE_KEY) === '1';
-  } catch (_e) {
-    muted = false;
-  }
+    localStorage.removeItem(MUTE_KEY);
+  } catch (_e) {}
 
   function getContext() {
     if (!ctx) {
