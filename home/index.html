@@ -3247,7 +3247,15 @@
     });
 
     playerVideo.addEventListener('click', () => {
-      if (state.playerRealMode) togglePlayerPlayback();
+      if (!state.playerRealMode) return;
+      if (state.playerMuted || playerVideo.muted) {
+        state.playerMuted = false;
+        if (state.playerVolume === 0) state.playerVolume = 1;
+        updateVolumeUI();
+        bumpPlayerControls();
+        return;
+      }
+      togglePlayerPlayback();
     });
 
     playerOverlay.addEventListener('mousemove', bumpPlayerControls);
@@ -3271,6 +3279,8 @@
       document.body.style.overflow = 'hidden';
 
       const videoUrl = (item.videoSrc || (id === 'hero-1' ? (P1_PROFILE.mainVideoSrc || BDAY.tributeVideoSrc || '') : '')).trim();
+      state.playerMuted = false;
+      if (!state.playerVolume || state.playerVolume <= 0) state.playerVolume = 1;
       updateVolumeUI();
       updateFullscreenUI();
 
@@ -3282,16 +3292,26 @@
         totalTimeEl.textContent = '00:00';
         scrubber.value = 0;
 
+        playerVideo.muted = false;
+        playerVideo.volume = state.playerVolume;
         playerVideo.src = videoUrl;
         playerVideo.currentTime = 0;
         playerVideo.load();
         const attempt = playerVideo.play();
         if (attempt && typeof attempt.catch === 'function') {
-          attempt.catch(() => {
-            // Autoplay blocked with sound -> retry muted so video plays immediately
-            state.playerMuted = true;
-            updateVolumeUI();
-            playerVideo.play().catch(() => {});
+          attempt.catch((err) => {
+            if (err && err.name === 'NotAllowedError') {
+              // Autoplay blocked with sound -> retry muted so video plays immediately
+              state.playerMuted = true;
+              updateVolumeUI();
+              playerVideo.play().catch(() => {});
+              window.showNetflixToast?.({
+                type: 'info',
+                title: 'Tap Video or Speaker for Sound',
+                subtitle: 'Browser muted playback automatically',
+                duration: 2800
+              });
+            }
           });
         }
       } else {

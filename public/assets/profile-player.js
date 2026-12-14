@@ -613,6 +613,23 @@
       }
     });
 
+    dom.mainVideo.addEventListener('click', () => {
+      if (!state.usingRealVideo) return;
+      if (dom.mainVideo.muted) {
+        dom.mainVideo.muted = false;
+        dom.mainVideo.volume = 1;
+        renderMuteIcon(false);
+        return;
+      }
+      if (dom.mainVideo.paused) {
+        dom.mainVideo.play().catch(() => {});
+        renderPlayIcon(false);
+      } else {
+        dom.mainVideo.pause();
+        renderPlayIcon(true);
+      }
+    });
+
     dom.mainVideo.addEventListener('timeupdate', () => {
       if (!state.usingRealVideo || !dom.mainVideo.duration) return;
       const pct = (dom.mainVideo.currentTime / dom.mainVideo.duration) * 100;
@@ -691,7 +708,7 @@
 
     dom.topTitle.textContent = opts.title || 'Now Playing';
     dom.centerTitle.textContent = opts.title || 'Birthday Feature';
-    dom.centerSub.textContent = opts.subtitle || 'Drop your local MP4 video into /assets/ to play the full birthday feature here.';
+    dom.centerSub.textContent = opts.subtitle || 'Drop your local MP4 video into /public/assets/ to play the full birthday feature here.';
     dom.bottomBar.classList.remove('hidden');
 
     const src = (opts.videoSrc || '').trim();
@@ -701,23 +718,13 @@
     }
 
     let settled = false;
-    const onCanPlay = () => {
+    const revealRealVideo = () => {
       if (settled || !state.open || state.mode !== 'main') return;
       settled = true;
       cleanupVideoListeners();
       state.usingRealVideo = true;
       dom.mockCenter.classList.add('hidden');
       dom.mainVideo.classList.add('active');
-      dom.mainVideo.muted = false;
-      renderMuteIcon(false);
-      dom.mainVideo.play().then(() => {
-        renderPlayIcon(false);
-      }).catch(() => {
-        dom.mainVideo.muted = true;
-        renderMuteIcon(true);
-        dom.mainVideo.play().catch(() => {});
-        renderPlayIcon(false);
-      });
     };
 
     const onError = () => {
@@ -728,14 +735,45 @@
     };
 
     function cleanupVideoListeners() {
-      dom.mainVideo.removeEventListener('canplay', onCanPlay);
+      dom.mainVideo.removeEventListener('playing', revealRealVideo);
+      dom.mainVideo.removeEventListener('canplay', revealRealVideo);
       dom.mainVideo.removeEventListener('error', onError);
     }
 
-    dom.mainVideo.addEventListener('canplay', onCanPlay);
+    dom.mainVideo.addEventListener('playing', revealRealVideo);
+    dom.mainVideo.addEventListener('canplay', revealRealVideo);
     dom.mainVideo.addEventListener('error', onError);
-    dom.mainVideo.src = src;
-    dom.mainVideo.load();
+
+    // Call play() synchronously while user gesture is still active so browsers allow audio over CDN latency
+    dom.mainVideo.muted = false;
+    dom.mainVideo.volume = 1;
+    renderMuteIcon(false);
+    renderPlayIcon(false);
+
+    if (dom.mainVideo.getAttribute('src') !== src) {
+      dom.mainVideo.src = src;
+      dom.mainVideo.load();
+    } else {
+      try { dom.mainVideo.currentTime = 0; } catch (_) {}
+    }
+
+    const playPromise = dom.mainVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((err) => {
+        if (!state.open || state.mode !== 'main') return;
+        if (err && err.name === 'NotAllowedError') {
+          dom.mainVideo.muted = true;
+          renderMuteIcon(true);
+          dom.mainVideo.play().catch(() => {});
+          window.showNetflixToast?.({
+            type: 'info',
+            title: 'Tap Video or Speaker for Sound',
+            subtitle: 'Browser muted playback automatically',
+            duration: 2800
+          });
+        }
+      });
+    }
   }
 
   function startMockAdTimer(opts) {
@@ -781,6 +819,28 @@
     dom.adLayer.classList.add('active');
 
     const adSrc = (opts.adVideoSrc || '').trim();
+    const mainSrc = (opts.videoSrc || '').trim();
+
+    // Pre-unlock mainVideo synchronously inside the user's Play click so unmuted
+    // playback succeeds automatically when the 10-second prank ad finishes.
+    if (mainSrc) {
+      dom.mainVideo.src = mainSrc;
+      dom.mainVideo.muted = true;
+      const unlockAttempt = dom.mainVideo.play();
+      if (unlockAttempt && typeof unlockAttempt.then === 'function') {
+        unlockAttempt.then(() => {
+          if (state.mode === 'ad') {
+            dom.mainVideo.pause();
+            try { dom.mainVideo.currentTime = 0; } catch (_) {}
+            dom.mainVideo.muted = false;
+            dom.mainVideo.volume = 1;
+          }
+        }).catch(() => {
+          dom.mainVideo.muted = false;
+        });
+      }
+    }
+
     if (!adSrc) {
       startMockAdTimer(opts);
       return;
@@ -807,16 +867,11 @@
       startMainVideo(opts);
     };
 
-    const onAdCanPlay = () => {
+    const onAdReady = () => {
       if (settled || !state.open || state.mode !== 'ad') return;
       settled = true;
       dom.adMock.classList.add('hidden');
       dom.adVideo.classList.add('active');
-      dom.adVideo.muted = false;
-      dom.adVideo.play().catch(() => {
-        dom.adVideo.muted = true;
-        dom.adVideo.play().catch(() => {});
-      });
     };
 
     const onAdError = () => {
@@ -827,18 +882,31 @@
     };
 
     function cleanupAdListeners() {
-      dom.adVideo.removeEventListener('canplay', onAdCanPlay);
+      dom.adVideo.removeEventListener('playing', onAdReady);
+      dom.adVideo.removeEventListener('canplay', onAdReady);
       dom.adVideo.removeEventListener('error', onAdError);
       dom.adVideo.removeEventListener('timeupdate', onAdTimeUpdate);
       dom.adVideo.removeEventListener('ended', onAdEnded);
     }
 
-    dom.adVideo.addEventListener('canplay', onAdCanPlay);
+    dom.adVideo.addEventListener('playing', onAdReady);
+    dom.adVideo.addEventListener('canplay', onAdReady);
     dom.adVideo.addEventListener('error', onAdError);
     dom.adVideo.addEventListener('timeupdate', onAdTimeUpdate);
     dom.adVideo.addEventListener('ended', onAdEnded);
+    dom.adVideo.muted = false;
+    dom.adVideo.volume = 1;
     dom.adVideo.src = adSrc;
     dom.adVideo.load();
+    const adPlay = dom.adVideo.play();
+    if (adPlay && typeof adPlay.catch === 'function') {
+      adPlay.catch((err) => {
+        if (err && err.name === 'NotAllowedError') {
+          dom.adVideo.muted = true;
+          dom.adVideo.play().catch(() => {});
+        }
+      });
+    }
   }
 
   function open(opts) {

@@ -55,6 +55,42 @@
       pointer-events: none;
     }
 
+    .intro-sound-pill {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 10000;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(18, 18, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 280ms ease, transform 280ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .intro-sound-pill.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .intro-sound-pill:hover {
+      background: rgba(229, 9, 20, 0.85);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
     /* ==========================================================================
        1B. SUBTLE DYNAMIC AMBIENT GRADIENT BACKGROUND
        ========================================================================== */
@@ -1666,12 +1702,23 @@
     <video
       id="introVideo"
       src="/assets/Netflix%20New%20Logo%20Animation%202019_4K_upscaled.mp4"
-      autoplay
-      muted
       playsinline
       preload="auto"
       disablepictureinpicture
     ></video>
+    <button
+      id="introSoundPill"
+      class="intro-sound-pill"
+      type="button"
+      aria-label="Enable intro sound"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span>Tap for Sound</span>
+    </button>
   </div>
 
   <!-- ======================================================================
@@ -3379,8 +3426,10 @@
        ========================================================================== */
     const introOverlay = document.getElementById('introOverlay');
     const introVideo = document.getElementById('introVideo');
+    const introSoundPill = document.getElementById('introSoundPill');
     let introFinished = false;
     let gateRevealed = false;
+    let cleanupIntroUnmute = null;
 
     function revealProfileGate() {
       if (gateRevealed) return;
@@ -3399,6 +3448,10 @@
     function finishIntro() {
       if (introFinished) return;
       introFinished = true;
+      if (typeof cleanupIntroUnmute === 'function') {
+        cleanupIntroUnmute();
+        cleanupIntroUnmute = null;
+      }
 
       if (introOverlay) {
         introOverlay.classList.add('fade-out');
@@ -3452,8 +3505,25 @@
       introVideo.addEventListener('ended', finishIntro, { once: true });
       introVideo.addEventListener('error', finishIntro, { once: true });
 
-      // Attempt unmuted playback first; if browser autoplay policy blocks it,
-      // immediately fall back to muted playback so the intro never stalls.
+      const unlockIntroAudio = () => {
+        if (introFinished || !introVideo) return;
+        introVideo.muted = false;
+        introVideo.volume = 1;
+        if (introVideo.paused) {
+          introVideo.play().catch(() => {});
+        }
+        if (introSoundPill) {
+          introSoundPill.classList.remove('visible');
+        }
+        if (typeof cleanupIntroUnmute === 'function') {
+          cleanupIntroUnmute();
+          cleanupIntroUnmute = null;
+        }
+      };
+
+      // Attempt unmuted playback first; if browser autoplay policy blocks it
+      // (standard on fresh HTTPS/Vercel domains), immediately fall back to muted
+      // playback and enable instant one-tap unmuting.
       const playMutedFallback = () => {
         introVideo.muted = true;
         const mutedAttempt = introVideo.play();
@@ -3462,9 +3532,22 @@
             finishIntro();
           });
         }
+        if (introSoundPill) {
+          introSoundPill.classList.add('visible');
+        }
+        const onGesture = () => unlockIntroAudio();
+        if (introOverlay) introOverlay.addEventListener('pointerdown', onGesture, { once: true });
+        if (introSoundPill) introSoundPill.addEventListener('click', onGesture, { once: true });
+        window.addEventListener('keydown', onGesture, { once: true });
+        cleanupIntroUnmute = () => {
+          if (introOverlay) introOverlay.removeEventListener('pointerdown', onGesture);
+          if (introSoundPill) introSoundPill.removeEventListener('click', onGesture);
+          window.removeEventListener('keydown', onGesture);
+        };
       };
 
       introVideo.muted = false;
+      introVideo.volume = 1;
       const playAttempt = introVideo.play();
       if (playAttempt && typeof playAttempt.then === 'function') {
         playAttempt
